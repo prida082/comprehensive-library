@@ -1,0 +1,28 @@
+appId: com.comprehensivelibrary.app
+productName: Comprehensive Library
+directories:
+  output: release
+  buildResources: build
+files:
+  - src/**
+  - app/**
+  - package.json
+asar: true
+# Express serves the frontend from disk — asar fs patches are unreliable for
+# static file serving, so unpack the whole app/ tree next to the archive.
+asarUnpack:
+  - app/**
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Comprehensive Library
+  artifactName: ${productName}-Setup-${version}.${ext}

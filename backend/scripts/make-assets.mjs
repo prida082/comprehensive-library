@@ -9,7 +9,10 @@ import { fileURLToPath } from 'node:url';
 import { BOOKS } from './seed-data.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
+// UPLOAD_DIR can be overridden (the Electron app points this at the user data dir).
+const UPLOAD_DIR = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.join(__dirname, '..', 'uploads');
 const COVERS_DIR = path.join(UPLOAD_DIR, 'covers');
 const MEDIA_DIR = path.join(UPLOAD_DIR, 'media');
 for (const d of [COVERS_DIR, MEDIA_DIR]) fs.mkdirSync(d, { recursive: true });

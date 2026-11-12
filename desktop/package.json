@@ -1,0 +1,27 @@
+{
+  "name": "comprehensive-library-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Comprehensive Library — Windows desktop app (Electron)",
+  "author": "prida082",
+  "main": "src/main.js",
+  "type": "module",
+  "scripts": {
+    "prepare": "node scripts/prepare.mjs",
+    "icon": "node scripts/make-icon.mjs",
+    "start": "npm run prepare && electron .",
+    "dist": "npm run prepare && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "electron": "^45.3.1",
+    "electron-builder": "^26.18.0"
+  },
+  "license": "MIT"
+}
