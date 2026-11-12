@@ -3,8 +3,8 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { Router } from 'express';
 import multer from 'multer';
-import { db, now, COVERS_DIR, MEDIA_DIR, audit } from '../db.js';
-import { authenticate, requireRole } from '../auth.js';
+import { db, now, COVERS_DIR, MEDIA_DIR, AVATARS_DIR, audit } from '../db.js';
+import { authenticate, requireRole, publicUser } from '../auth.js';
 
 const router = Router();
 router.use(authenticate);
@@ -36,6 +36,48 @@ router.post('/cover', requireRole('librarian', 'admin'), (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'กรุณาแนบไฟล์ภาพ (field: file)' });
     res.json({ path: `covers/${req.file.filename}` });
   });
+});
+
+// ---------- profile avatars (any signed-in user — SVG uploads are rejected for safety) ----------
+const avatarUpload = multer({
+  storage: makeStorage(AVATARS_DIR),
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ok = /\.(png|jpe?g|webp|gif)$/i.test(file.originalname || '');
+    if (!ok) return cb(new Error('รองรับเฉพาะไฟล์ภาพ .png .jpg .webp .gif'));
+    cb(null, true);
+  },
+});
+
+function removeAvatarFile(avatarPath) {
+  if (!avatarPath) return;
+  const abs = path.join(AVATARS_DIR, path.basename(avatarPath));
+  if (fs.existsSync(abs)) fs.unlinkSync(abs);
+}
+
+function currentUserWithAvatar(id) {
+  return publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(id));
+}
+
+router.post('/avatar', (req, res) => {
+  avatarUpload.single('file')(req, res, (err) => {
+    if (err) return res.status(400).json({ error: err.message || 'อัปโหลดไม่สำเร็จ' });
+    if (!req.file) return res.status(400).json({ error: 'กรุณาแนบไฟล์ภาพ (field: file)' });
+
+    removeAvatarFile(req.user.avatar_path);
+    db.prepare('UPDATE users SET avatar_path = ? WHERE id = ?').run(`avatars/${req.file.filename}`, req.user.id);
+    audit(req.user, 'user.avatar_upload', 'user', req.user.id, req.file.filename);
+
+    res.json({ user: currentUserWithAvatar(req.user.id) });
+  });
+});
+
+router.delete('/avatar', (req, res) => {
+  removeAvatarFile(req.user.avatar_path);
+  db.prepare('UPDATE users SET avatar_path = NULL WHERE id = ?').run(req.user.id);
+  audit(req.user, 'user.avatar_remove', 'user', req.user.id, '');
+
+  res.json({ user: currentUserWithAvatar(req.user.id) });
 });
 
 // ---------- media files (pdf / epub / audio) ----------

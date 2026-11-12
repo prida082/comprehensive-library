@@ -12,6 +12,7 @@ export const translations = {
 
     'nav.catalog': '🔍 แคตตาล็อก', 'nav.shelf': '📚 ชั้นหนังสือของฉัน', 'nav.dashboard': '📊 Dashboard',
     'nav.manage': '🗂️ จัดการหนังสือ', 'nav.desk': '🛎️ เคาน์เตอร์ยืม-คืน', 'nav.members': '👥 สมาชิก', 'nav.settings': '⚙️ ตั้งค่า',
+    'nav.staff': 'เจ้าหน้าที่', 'nav.staffSection': 'เครื่องมือเจ้าหน้าที่',
     'nav.themeLight': 'สลับเป็นโหมดสว่าง', 'nav.themeDark': 'สลับเป็นโหมดมืด',
 
     'role.admin': 'Super Admin', 'role.librarian': 'บรรณารักษ์', 'role.member': 'สมาชิก',
@@ -27,7 +28,10 @@ export const translations = {
     'login.btn': 'เข้าสู่ระบบ', 'login.loggingIn': 'กำลังเข้าสู่ระบบ…', 'login.noAccount': 'ยังไม่มีบัญชี?',
     'login.register': 'สมัครสมาชิก', 'login.demo': 'บัญชีทดสอบ (คลิกเพื่อเข้าสู่ระบบทันที)',
     'login.demoAdmin': 'Super Admin', 'login.demoLibrarian': 'บรรณารักษ์', 'login.demoStudent': 'นักศึกษา',
-    'login.demoTeacher': 'อาจารย์', 'login.demoMember': 'สมาชิกทั่วไป',
+    'login.demoTeacher': 'อาจารย์', 'login.demoMember': 'สมาชิกทั่วไป', 'login.welcome': 'ยินดีต้อนรับ',
+    'login.server': 'ที่อยู่เซิร์ฟเวอร์ (สำหรับแอปมือถือ)', 'login.serverPh': 'http://192.168.1.10:5000',
+    'login.serverSave': 'บันทึก', 'login.serverOk': 'เชื่อมต่อเซิร์ฟเวอร์สำเร็จ', 'login.serverFail': 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ',
+    'login.serverHint': 'เครื่องที่ติดตั้งโปรแกรมห้องสมุด ต้องอยู่เครือข่ายเดียวกัน — ดู IP ได้จาก server.log บนเครื่อง server',
 
     'reg.title': 'สมัครสมาชิกห้องสมุด', 'reg.fullName': 'ชื่อ-นามสกุล', 'reg.namePh': 'ชื่อของคุณ',
     'reg.username': 'ชื่อผู้ใช้', 'reg.usernamePh': 'ภาษาอังกฤษ ตัวพิมพ์เล็ก', 'reg.email': 'อีเมล',
@@ -35,6 +39,10 @@ export const translations = {
     'reg.student': 'นักศึกษา — ยืมได้ 5 เล่ม / 14 วัน', 'reg.teacher': 'อาจารย์ — ยืมได้ 10 เล่ม / 30 วัน',
     'reg.general': 'สมาชิกทั่วไป — ยืมได้ 3 เล่ม / 7 วัน',
     'reg.btn': 'สมัครสมาชิก', 'reg.saving': 'กำลังสมัคร…', 'reg.haveAccount': 'มีบัญชีแล้ว?',
+    'pf.nav': '👤 โปรไฟล์', 'pf.title': 'โปรไฟล์ของฉัน', 'pf.info': 'ข้อมูลส่วนตัว', 'pf.save': 'บันทึกข้อมูล', 'pf.joined': 'สมัครเมื่อ', 'pf.activeLoans': 'กำลังยืม', 'pf.totalLoans': 'ยืมทั้งหมด', 'pf.overdue': 'เกินกำหนด', 'pf.fines': 'ค่าปรับค้าง', 'pf.digital': 'สื่อดิจิทัลที่ยืม', 'pf.changePw': 'เปลี่ยนรหัสผ่าน', 'pf.currentPw': 'รหัสผ่านปัจจุบัน', 'pf.newPw': 'รหัสผ่านใหม่', 'pf.confirmPw': 'ยืนยันรหัสผ่านใหม่', 'pf.pwMismatch': 'รหัสผ่านใหม่ไม่ตรงกัน', 'pf.pwSaved': 'เปลี่ยนรหัสผ่านเรียบร้อย', 'pf.profileSaved': 'บันทึกโปรไฟล์เรียบร้อย', 'pf.fillRequired': 'กรุณากรอกข้อมูลให้ครบถ้วน', 'pf.history': 'ประวัติการยืมล่าสุด', 'pf.noHistory': 'ยังไม่มีประวัติการยืม',
+    'pf.avatar': 'ภาพโปรไฟล์', 'pf.avatarChange': 'เปลี่ยนภาพโปรไฟล์', 'pf.avatarRemove': 'ลบภาพโปรไฟล์',
+    'pf.avatarType': 'รองรับเฉพาะไฟล์ภาพ .png .jpg .webp .gif', 'pf.avatarTooLarge': 'ไฟล์ภาพต้องมีขนาดไม่เกิน 2MB',
+    'pf.avatarSaved': 'อัปเดตภาพโปรไฟล์เรียบร้อย', 'pf.avatarRemoved': 'ลบภาพโปรไฟล์เรียบร้อย',
 
     'cat.title': 'แคตตาล็อกห้องสมุด', 'cat.searchPh': '🔍 ค้นหาชื่อเรื่อง / ผู้แต่ง / ISBN…',
     'cat.count': 'ค้นหาหนังสือเล่มและสื่อดิจิทัลทั้งหมด {n} รายการ', 'cat.all': 'ทั้งหมด',
@@ -160,6 +168,7 @@ export const translations = {
 
     'nav.catalog': '🔍 Catalog', 'nav.shelf': '📚 My Shelf', 'nav.dashboard': '📊 Dashboard',
     'nav.manage': '🗂️ Manage Books', 'nav.desk': '🛎️ Loans Desk', 'nav.members': '👥 Members', 'nav.settings': '⚙️ Settings',
+    'nav.staff': 'Staff', 'nav.staffSection': 'Staff Tools',
     'nav.themeLight': 'Switch to light mode', 'nav.themeDark': 'Switch to dark mode',
 
     'role.admin': 'Super Admin', 'role.librarian': 'Librarian', 'role.member': 'Member',
@@ -175,7 +184,10 @@ export const translations = {
     'login.btn': 'Sign in', 'login.loggingIn': 'Signing in…', 'login.noAccount': "Don't have an account?",
     'login.register': 'Register', 'login.demo': 'Demo accounts (click to sign in instantly)',
     'login.demoAdmin': 'Super Admin', 'login.demoLibrarian': 'Librarian', 'login.demoStudent': 'Student',
-    'login.demoTeacher': 'Teacher', 'login.demoMember': 'General Member',
+    'login.demoTeacher': 'Teacher', 'login.demoMember': 'General Member', 'login.welcome': 'Welcome',
+    'login.server': 'Server address (for the mobile app)', 'login.serverPh': 'http://192.168.1.10:5000',
+    'login.serverSave': 'Save', 'login.serverOk': 'Server connection successful', 'login.serverFail': 'Could not connect to server',
+    'login.serverHint': 'The PC running the library server must be on the same network — find the IP in server.log on the server machine',
 
     'reg.title': 'Library Registration', 'reg.fullName': 'Full name', 'reg.namePh': 'Your name',
     'reg.username': 'Username', 'reg.usernamePh': 'lowercase English', 'reg.email': 'Email',
@@ -183,6 +195,10 @@ export const translations = {
     'reg.student': 'Student — 5 books / 14 days', 'reg.teacher': 'Teacher — 10 books / 30 days',
     'reg.general': 'General — 3 books / 7 days',
     'reg.btn': 'Register', 'reg.saving': 'Registering…', 'reg.haveAccount': 'Already have an account?',
+    'pf.nav': '👤 Profile', 'pf.title': 'My Profile', 'pf.info': 'Personal Info', 'pf.save': 'Save changes', 'pf.joined': 'Member since', 'pf.activeLoans': 'Active loans', 'pf.totalLoans': 'Total loans', 'pf.overdue': 'Overdue', 'pf.fines': 'Unpaid fines', 'pf.digital': 'Digital loans', 'pf.changePw': 'Change password', 'pf.currentPw': 'Current password', 'pf.newPw': 'New password', 'pf.confirmPw': 'Confirm new password', 'pf.pwMismatch': 'Passwords do not match', 'pf.pwSaved': 'Password changed successfully', 'pf.profileSaved': 'Profile saved successfully', 'pf.fillRequired': 'Please fill in all required fields', 'pf.history': 'Recent loans', 'pf.noHistory': 'No loan history yet',
+    'pf.avatar': 'Profile picture', 'pf.avatarChange': 'Change picture', 'pf.avatarRemove': 'Remove picture',
+    'pf.avatarType': 'Only .png .jpg .webp .gif images are supported', 'pf.avatarTooLarge': 'Image must be 2MB or smaller',
+    'pf.avatarSaved': 'Profile picture updated', 'pf.avatarRemoved': 'Profile picture removed',
 
     'cat.title': 'Library Catalog', 'cat.searchPh': '🔍 Search title / author / ISBN…',
     'cat.count': '{n} titles in the catalog', 'cat.all': 'All',

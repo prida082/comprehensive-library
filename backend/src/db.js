@@ -12,8 +12,9 @@ export const DB_PATH = path.resolve(backendRoot, process.env.DB_PATH || './data/
 export const UPLOAD_DIR = path.resolve(backendRoot, process.env.UPLOAD_DIR || './uploads');
 export const COVERS_DIR = path.join(UPLOAD_DIR, 'covers');
 export const MEDIA_DIR = path.join(UPLOAD_DIR, 'media');
+export const AVATARS_DIR = path.join(UPLOAD_DIR, 'avatars');
 
-for (const dir of [path.dirname(DB_PATH), COVERS_DIR, MEDIA_DIR]) {
+for (const dir of [path.dirname(DB_PATH), COVERS_DIR, MEDIA_DIR, AVATARS_DIR]) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin','librarian','member')),
   member_type TEXT NOT NULL DEFAULT 'general' CHECK (member_type IN ('student','teacher','general')),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','blocked')),
+  avatar_path TEXT,
   created_at TEXT NOT NULL
 );
 
@@ -170,6 +172,12 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT
 );
 `);
+
+// lightweight migration — CREATE TABLE IF NOT EXISTS won't add columns to an existing db
+const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+if (!userCols.includes('avatar_path')) {
+  db.exec('ALTER TABLE users ADD COLUMN avatar_path TEXT');
+}
 
 // ---------- date/time helpers ----------
 // Timestamps are stored as ISO 8601 UTC strings, but *calendar* dates (due dates,

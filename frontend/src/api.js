@@ -1,5 +1,19 @@
 const TOKEN_KEY = 'lib_token';
 const USER_KEY = 'lib_user';
+const SERVER_KEY = 'lib_server';
+
+// Base URL of the library server — empty string = same origin (web/dev).
+// The Android APK sets this on the login screen, e.g. http://192.168.1.10:5000
+export const getServerBase = () => (localStorage.getItem(SERVER_KEY) || '').replace(/\/+$/, '');
+
+export const setServerBase = (url) => {
+  const clean = String(url || '').trim().replace(/\/+$/, '');
+  if (clean) localStorage.setItem(SERVER_KEY, clean);
+  else localStorage.removeItem(SERVER_KEY);
+};
+
+// Running inside the Capacitor mobile shell?
+export const isNative = () => typeof window !== 'undefined' && !!window.Capacitor;
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
@@ -23,7 +37,7 @@ export async function api(path, opts = {}) {
     headers['Content-Type'] = 'application/json';
     body = JSON.stringify(opts.json);
   }
-  const res = await fetch('/api' + path, { method: opts.method || 'GET', headers, body });
+  const res = await fetch(getServerBase() + '/api' + path, { method: opts.method || 'GET', headers, body });
   if (!res.ok) {
     let msg = res.statusText;
     try {
@@ -41,14 +55,16 @@ export async function api(path, opts = {}) {
 
 // The cosmetic filename lets client libraries (e.g. EPUB.js) detect the format.
 export const streamUrl = (fileId, filename = 'file') =>
-  `/api/files/${fileId}/stream/${encodeURIComponent(filename)}?token=${encodeURIComponent(getToken() || '')}`;
+  `${getServerBase()}/api/files/${fileId}/stream/${encodeURIComponent(filename)}?token=${encodeURIComponent(getToken() || '')}`;
 
 // Token-free stream path — for libraries that send credentials via headers instead
 // (EPUB.js breaks when the URL has a query string, so it must use requestHeaders).
 export const streamPath = (fileId, filename = 'file') =>
-  `/api/files/${fileId}/stream/${encodeURIComponent(filename)}`;
+  `${getServerBase()}/api/files/${fileId}/stream/${encodeURIComponent(filename)}`;
 
-export const coverUrl = (path) => (path ? `/covers/${String(path).replace(/^covers\//, '')}` : null);
+export const coverUrl = (path) => (path ? `${getServerBase()}/covers/${String(path).replace(/^covers\//, '')}` : null);
+
+export const avatarUrl = (path) => (path ? `${getServerBase()}/avatars/${String(path).replace(/^avatars\//, '')}` : null);
 
 export const fmtDate = (iso) => {
   if (!iso) return '-';

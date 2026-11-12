@@ -27,7 +27,7 @@ export function authenticate(req, res, next) {
   }
 
   const user = db
-    .prepare('SELECT id, username, email, full_name, role, member_type, status FROM users WHERE id = ?')
+    .prepare('SELECT id, username, email, full_name, role, member_type, status, avatar_path, created_at FROM users WHERE id = ?')
     .get(payload.id);
   if (!user) return res.status(401).json({ error: 'ไม่พบบัญชีผู้ใช้' });
   if (user.status !== 'active') return res.status(403).json({ error: 'บัญชีนี้ถูกระงับการใช้งาน' });
@@ -49,6 +49,6 @@ export function requireRole(...roles) {
 
 export function publicUser(user) {
   if (!user) return null;
-  const { id, username, email, full_name, role, member_type, status, created_at } = user;
-  return { id, username, email, full_name, role, member_type, status, created_at };
+  const { id, username, email, full_name, role, member_type, status, avatar_path, created_at } = user;
+  return { id, username, email, full_name, role, member_type, status, avatar_path, created_at };
 }

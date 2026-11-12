@@ -14,6 +14,7 @@ import ManageBooksPage from './pages/ManageBooksPage.jsx';
 import LoansDeskPage from './pages/LoansDeskPage.jsx';
 import MembersPage from './pages/MembersPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import { Spinner } from './components/ui.jsx';
 
 function RequireAuth({ children }) {
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="/read/epub/:fileId" element={<EpubReaderPage />} />
         <Route path="/listen/:fileId" element={<AudioPlayerPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
 
         <Route element={<RequireStaff><Outlet /></RequireStaff>}>
           <Route path="/admin" element={<AdminDashboardPage />} />
