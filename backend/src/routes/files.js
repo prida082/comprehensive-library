@@ -27,7 +27,13 @@ function extContentType(filePath, format) {
  * must hold an ACTIVE digital loan for the file (staff can preview anything).
  * An optional cosmetic filename may follow the path (e.g. /stream/book.epub)
  * so client libraries can detect the file type — it is ignored by the server.
+ *
+ * Files up to BUFFER_LIMIT are served from memory buffers: streamed responses
+ * (createReadStream.pipe) don't traverse some Android-emulator NATs reliably,
+ * while buffered responses do. Larger files keep Range streaming.
  */
+const BUFFER_LIMIT = 25 * 1024 * 1024;
+
 const serveStream = (req, res) => {
   const file = db.prepare('SELECT * FROM ebook_files WHERE id = ?').get(req.params.id);
   if (!file) return res.status(404).json({ error: 'ไม่พบไฟล์สื่อนี้' });
@@ -45,10 +51,20 @@ const serveStream = (req, res) => {
   if (!fs.existsSync(abs)) return res.status(404).json({ error: 'ไฟล์หายไปจากพื้นที่จัดเก็บ' });
 
   const stat = fs.statSync(abs);
+  const contentType = extContentType(file.file_path, file.format);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  // small files: one buffered response — no Accept-Ranges, so clients fetch whole
+  if (stat.size <= BUFFER_LIMIT && !req.headers.range) {
+    res.setHeader('Content-Type', contentType);
+    return res.send(fs.readFileSync(abs));
+  }
+
   const range = req.headers.range;
 
   res.setHeader('Accept-Ranges', 'bytes');
-  res.setHeader('Content-Type', extContentType(file.file_path, file.format));
+  res.setHeader('Content-Type', contentType);
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
 

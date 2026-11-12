@@ -7,7 +7,7 @@ import { AppSettingsProvider } from './context/AppSettings.jsx';
 import { ToastProvider } from './components/ui.jsx';
 import './index.css';
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !window.Capacitor) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 

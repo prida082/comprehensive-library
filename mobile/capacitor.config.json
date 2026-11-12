@@ -1,0 +1,11 @@
+{
+  "appId": "com.comprehensivelibrary.app",
+  "appName": "Comprehensive Library",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

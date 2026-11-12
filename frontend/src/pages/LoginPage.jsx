@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { api, getServerBase, setServerBase, isNative } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSettings } from '../context/AppSettings.jsx';
 import { useToast } from '../components/ui.jsx';
@@ -21,6 +22,23 @@ export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [serverUrl, setServerUrl] = useState(getServerBase());
+  const [serverBusy, setServerBusy] = useState(false);
+
+  const saveServer = async () => {
+    const url = serverUrl.trim();
+    if (url && !/^https?:\/\/.+/i.test(url)) return toast(t('login.serverFail'), 'error');
+    setServerBusy(true);
+    setServerBase(url);
+    try {
+      await api('/health');
+      toast(t('login.serverOk'), 'success');
+    } catch {
+      toast(t('login.serverFail'), 'error');
+    } finally {
+      setServerBusy(false);
+    }
+  };
 
   const doLogin = async (u = username, p = password) => {
     setBusy(true);
@@ -64,6 +82,26 @@ export default function LoginPage() {
           <h1 className="mt-2 text-xl font-bold">{t('login.title')}</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('login.subtitle')}</p>
         </div>
+
+        <details open={isNative()} className="mb-4 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+          <summary className="cursor-pointer text-xs font-semibold text-slate-500 dark:text-slate-400">⚙️ {t('login.server')}</summary>
+          <div className="mt-2 flex gap-2">
+            <input
+              className="input text-sm"
+              value={serverUrl}
+              onChange={(e) => setServerUrl(e.target.value)}
+              placeholder={t('login.serverPh')}
+              inputMode="url"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+            <button type="button" onClick={saveServer} disabled={serverBusy} className="btn-secondary shrink-0">
+              {serverBusy ? '…' : t('login.serverSave')}
+            </button>
+          </div>
+          <p className="mt-2 text-[11px] leading-snug text-slate-400">{t('login.serverHint')}</p>
+        </details>
 
         <form
           onSubmit={(e) => {
