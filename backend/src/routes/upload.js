@@ -1,0 +1,95 @@
+import crypto from 'node:crypto';
+import path from 'node:path';
+import fs from 'node:fs';
+import { Router } from 'express';
+import multer from 'multer';
+import { db, now, COVERS_DIR, MEDIA_DIR, audit } from '../db.js';
+import { authenticate, requireRole } from '../auth.js';
+
+const router = Router();
+router.use(authenticate);
+
+function makeStorage(dir) {
+  return multer.diskStorage({
+    destination: (req, file, cb) => cb(null, dir),
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase() || '.bin';
+      cb(null, `${Date.now().toString(36)}-${crypto.randomBytes(8).toString('hex')}${ext}`);
+    },
+  });
+}
+
+// ---------- cover images (raster only — SVG uploads are rejected for safety) ----------
+const coverUpload = multer({
+  storage: makeStorage(COVERS_DIR),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ok = /\.(png|jpe?g|webp|gif)$/i.test(file.originalname || '');
+    if (!ok) return cb(new Error('รองรับเฉพาะไฟล์ภาพ .png .jpg .webp .gif'));
+    cb(null, true);
+  },
+});
+
+router.post('/cover', requireRole('librarian', 'admin'), (req, res) => {
+  coverUpload.single('file')(req, res, (err) => {
+    if (err) return res.status(400).json({ error: err.message || 'อัปโหลดไม่สำเร็จ' });
+    if (!req.file) return res.status(400).json({ error: 'กรุณาแนบไฟล์ภาพ (field: file)' });
+    res.json({ path: `covers/${req.file.filename}` });
+  });
+});
+
+// ---------- media files (pdf / epub / audio) ----------
+const MEDIA_EXTS = /\.(pdf|epub|mp3|wav|m4a|ogg)$/i;
+const mediaUpload = multer({
+  storage: makeStorage(MEDIA_DIR),
+  limits: { fileSize: 200 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (!MEDIA_EXTS.test(file.originalname || '')) {
+      return cb(new Error('รองรับเฉพาะไฟล์ .pdf .epub .mp3 .wav .m4a .ogg'));
+    }
+    cb(null, true);
+  },
+});
+
+router.post('/media', requireRole('librarian', 'admin'), (req, res) => {
+  mediaUpload.single('file')(req, res, (err) => {
+    if (err) return res.status(400).json({ error: err.message || 'อัปโหลดไม่สำเร็จ' });
+    if (!req.file) return res.status(400).json({ error: 'กรุณาแนบไฟล์ (field: file)' });
+
+    const bookId = parseInt(req.body?.bookId);
+    const book = db.prepare('SELECT * FROM books WHERE id = ?').get(bookId);
+    if (!book) return res.status(404).json({ error: 'ไม่พบหนังสือที่จะผูกไฟล์' });
+
+    const ext = path.extname(req.file.originalname).toLowerCase();
+    const format = ['.pdf'].includes(ext) ? 'pdf' : ['.epub'].includes(ext) ? 'epub' : 'audio';
+    const size = fs.statSync(req.file.path).size;
+
+    const info = db
+      .prepare(
+        'INSERT INTO ebook_files (book_id, file_path, original_name, format, size_bytes, pages, duration_seconds, created_at) VALUES (?, ?, ?, ?, ?, NULL, NULL, ?)'
+      )
+      .run(book.id, `media/${req.file.filename}`, req.file.originalname, format, size, now());
+
+    audit(req.user, 'media.upload', 'ebook_file', info.lastInsertRowid, `${book.title} (${format})`);
+    res.status(201).json(
+      db.prepare('SELECT id, book_id, original_name, format, size_bytes FROM ebook_files WHERE id = ?').get(info.lastInsertRowid)
+    );
+  });
+});
+
+// ---------- delete media ----------
+router.delete('/media/:id', requireRole('librarian', 'admin'), (req, res) => {
+  const file = db.prepare('SELECT * FROM ebook_files WHERE id = ?').get(req.params.id);
+  if (!file) return res.status(404).json({ error: 'ไม่พบไฟล์' });
+  const inUse = db.prepare('SELECT COUNT(*) AS c FROM digital_loans WHERE ebook_file_id = ? AND active = 1').get(file.id).c;
+  if (inUse > 0) return res.status(409).json({ error: 'มีผู้ยืมสื่อนี้อยู่ ไม่สามารถลบได้ตอนนี้' });
+
+  db.prepare('DELETE FROM ebook_files WHERE id = ?').run(file.id);
+  const abs = path.join(MEDIA_DIR, path.basename(file.file_path));
+  if (fs.existsSync(abs)) fs.unlinkSync(abs);
+
+  audit(req.user, 'media.delete', 'ebook_file', file.id, file.original_name);
+  res.json({ ok: true });
+});
+
+export default router;

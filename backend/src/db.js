@@ -1,0 +1,227 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
+
+import './env.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const backendRoot = path.join(__dirname, '..');
+
+export const DB_PATH = path.resolve(backendRoot, process.env.DB_PATH || './data/library.db');
+export const UPLOAD_DIR = path.resolve(backendRoot, process.env.UPLOAD_DIR || './uploads');
+export const COVERS_DIR = path.join(UPLOAD_DIR, 'covers');
+export const MEDIA_DIR = path.join(UPLOAD_DIR, 'media');
+
+for (const dir of [path.dirname(DB_PATH), COVERS_DIR, MEDIA_DIR]) {
+  fs.mkdirSync(dir, { recursive: true });
+}
+
+export const db = new DatabaseSync(DB_PATH);
+db.exec('PRAGMA foreign_keys = ON;');
+db.exec('PRAGMA journal_mode = WAL;');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT UNIQUE NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin','librarian','member')),
+  member_type TEXT NOT NULL DEFAULT 'general' CHECK (member_type IN ('student','teacher','general')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','blocked')),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS borrow_rules (
+  member_type TEXT PRIMARY KEY,
+  max_loans INTEGER NOT NULL,
+  loan_days INTEGER NOT NULL,
+  renew_days INTEGER NOT NULL,
+  max_renews INTEGER NOT NULL,
+  fine_per_day REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS books (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  isbn TEXT,
+  publisher TEXT,
+  pub_year INTEGER,
+  ddc TEXT,
+  category TEXT,
+  language TEXT DEFAULT 'ไทย',
+  description TEXT,
+  cover_path TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS book_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  barcode TEXT UNIQUE NOT NULL,
+  location TEXT,
+  status TEXT NOT NULL DEFAULT 'available' CHECK (status IN ('available','checked_out','reserved','maintenance','lost')),
+  condition TEXT NOT NULL DEFAULT 'good',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ebook_files (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  file_path TEXT NOT NULL,
+  original_name TEXT,
+  format TEXT NOT NULL CHECK (format IN ('pdf','epub','audio')),
+  size_bytes INTEGER DEFAULT 0,
+  pages INTEGER,
+  duration_seconds INTEGER,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS loans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id INTEGER NOT NULL REFERENCES book_items(id),
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  borrowed_at TEXT NOT NULL,
+  due_date TEXT NOT NULL,
+  returned_at TEXT,
+  renew_count INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','returned')),
+  fine_amount REAL NOT NULL DEFAULT 0,
+  fine_paid INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  loan_id INTEGER REFERENCES loans(id),
+  amount REAL NOT NULL,
+  method TEXT NOT NULL DEFAULT 'cash',
+  paid_at TEXT NOT NULL,
+  recorded_by INTEGER REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS reservations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  item_id INTEGER REFERENCES book_items(id),
+  status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting','ready','fulfilled','cancelled')),
+  queued_at TEXT NOT NULL,
+  ready_at TEXT,
+  expires_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS digital_loans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ebook_file_id INTEGER NOT NULL REFERENCES ebook_files(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  borrowed_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  returned_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS reading_progress (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  ebook_file_id INTEGER NOT NULL REFERENCES ebook_files(id) ON DELETE CASCADE,
+  position REAL DEFAULT 0,
+  percent REAL DEFAULT 0,
+  total REAL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, ebook_file_id)
+);
+
+CREATE TABLE IF NOT EXISTS reading_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  ebook_file_id INTEGER NOT NULL REFERENCES ebook_files(id) ON DELETE CASCADE,
+  seconds INTEGER NOT NULL DEFAULT 0,
+  occurred_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS highlights (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  ebook_file_id INTEGER NOT NULL REFERENCES ebook_files(id) ON DELETE CASCADE,
+  page INTEGER,
+  cfi TEXT,
+  text TEXT NOT NULL,
+  note TEXT,
+  color TEXT DEFAULT 'yellow',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
+  actor_name TEXT,
+  action TEXT NOT NULL,
+  entity TEXT,
+  entity_id TEXT,
+  detail TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+`);
+
+// ---------- date/time helpers ----------
+// Timestamps are stored as ISO 8601 UTC strings, but *calendar* dates (due dates,
+// fine calculation) use the server's local date so they match what users see.
+export const now = () => new Date().toISOString();
+
+export function localDate(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export const today = () => localDate();
+
+export function daysFromToday(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return localDate(d);
+}
+
+export function addDays(dateStr, days) {
+  const d = new Date(`${dateStr}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return localDate(d);
+}
+
+export function hoursFromNow(hours) {
+  return new Date(Date.now() + hours * 3600 * 1000).toISOString();
+}
+
+export function daysBetween(fromDateStr, toDateStr) {
+  const from = new Date(`${fromDateStr}T00:00:00`).getTime();
+  const to = new Date(`${toDateStr}T00:00:00`).getTime();
+  return Math.round((to - from) / 86400000);
+}
+
+// ---------- settings ----------
+export function getSetting(key, defaultValue) {
+  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
+  return row ? row.value : defaultValue;
+}
+
+export function setSetting(key, value) {
+  db.prepare(
+    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+  ).run(key, String(value));
+}
+
+// ---------- audit log ----------
+export function audit(user, action, entity, entityId, detail) {
+  db.prepare(
+    'INSERT INTO audit_logs (user_id, actor_name, action, entity, entity_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  ).run(user?.id ?? null, user?.full_name ?? user?.username ?? 'system', action, entity, String(entityId ?? ''), detail ?? '', now());
+}
