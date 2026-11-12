@@ -83,7 +83,7 @@ export default function AdminDashboardPage() {
           {overdue.length === 0 ? (
             <p className="py-6 text-center text-sm text-emerald-600">{t('ad.noOverdue')}</p>
           ) : (
-            <table className="w-full">
+            <div className="overflow-x-auto"><table className="w-full min-w-[640px]">
               <thead>
                 <tr className="border-b border-slate-100 dark:border-slate-800">
                   <th className="th">{t('ad.member')}</th>
@@ -113,7 +113,7 @@ export default function AdminDashboardPage() {
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
       </div>

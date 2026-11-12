@@ -173,8 +173,8 @@ export default function ManageBooksPage() {
       {books && books.length === 0 && <EmptyState icon="📚" title={t('mg.noBooks')} />}
 
       {books && books.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <table className="w-full">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <table className="w-full min-w-[640px]">
             <thead className="bg-slate-50 dark:bg-slate-800/60">
               <tr>
                 <th className="th">{t('mg.book')}</th>
@@ -286,7 +286,7 @@ export default function ManageBooksPage() {
                   <button className="btn-secondary btn-sm" onClick={() => addCopies(3)}>{t('mg.add3')}</button>
                 </div>
               </div>
-              <table className="w-full overflow-hidden rounded-lg border border-slate-100 dark:border-slate-800">
+              <div className="overflow-x-auto"><table className="w-full min-w-[640px] rounded-lg border border-slate-100 dark:border-slate-800">
                 <thead className="bg-slate-50 dark:bg-slate-800/60">
                   <tr>
                     <th className="th">{t('mg.barcode')}</th>
@@ -336,7 +336,7 @@ export default function ManageBooksPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </section>
 
             <section>

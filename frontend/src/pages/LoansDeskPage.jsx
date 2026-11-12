@@ -270,7 +270,7 @@ export default function LoansDeskPage() {
           <div className="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
             <h2 className="font-semibold">{t('dk.unpaidTitle', { n: unpaidFines.length })}</h2>
           </div>
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full min-w-[640px]">
             <thead className="bg-slate-50 dark:bg-slate-800/60">
               <tr>
                 <th className="th">{t('mg.book')}</th>
@@ -306,7 +306,7 @@ export default function LoansDeskPage() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
 

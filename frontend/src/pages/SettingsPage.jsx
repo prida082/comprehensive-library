@@ -210,8 +210,8 @@ export default function SettingsPage() {
 
             <section className="card mb-6 p-5">
               <h2 className="mb-4 font-semibold">{t('se.rules')}</h2>
-              <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
-                <table className="w-full">
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table className="w-full min-w-[640px]">
                   <thead className="bg-slate-50 dark:bg-slate-800/60">
                     <tr>
                       <th className="th">{t('se.typeCol')}</th>

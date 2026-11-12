@@ -64,8 +64,8 @@ export default function MembersPage() {
       {users && users.length === 0 && <EmptyState icon="👥" title={t('mb.none')} />}
 
       {users && users.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <table className="w-full">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <table className="w-full min-w-[640px]">
             <thead className="bg-slate-50 dark:bg-slate-800/60">
               <tr>
                 <th className="th">{t('ad.member')}</th>

@@ -173,8 +173,8 @@ export default function BookDetailPage() {
                 {myReservations[0].status === 'ready' ? t('bd.myResReady') : t('bd.myResQueue', { n: myReservations[0].queue_position })}
               </div>
             )}
-            <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
-              <table className="w-full">
+            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="w-full min-w-[640px]">
                 <thead className="bg-slate-50 dark:bg-slate-800/60">
                   <tr>
                     <th className="th">{t('bd.barcode')}</th>
