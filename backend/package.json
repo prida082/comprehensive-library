@@ -15,5 +15,7 @@
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1"
-  }
+  },
+  "description": "Comprehensive Library — API server (Express + node:sqlite + JWT + token-gated media streaming)",
+  "license": "MIT"
 }
