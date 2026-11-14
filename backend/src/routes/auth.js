@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import { db, now, audit } from '../db.js';
+import { db, now, audit, notify } from '../db.js';
 import { signToken, authenticate, publicUser } from '../auth.js';
 
 const router = Router();
@@ -27,6 +27,7 @@ router.post('/register', (req, res) => {
 
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
   audit(user, 'register', 'user', user.id, `member_type=${type}`);
+  notify(user.id, 'welcome', `welcome-${user.id}`, 'ยินดีต้อนรับเข้าสู่ห้องสมุด! เริ่มต้นค้นหาหนังสือที่คุณสนใจได้เลย', '/', { name: user.full_name });
   res.status(201).json({ token: signToken(user), user: publicUser(user) });
 });
 

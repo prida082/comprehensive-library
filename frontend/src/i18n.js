@@ -155,6 +155,93 @@ export const translations = {
     'se.student': 'นักศึกษา', 'se.teacher': 'อาจารย์', 'se.general': 'ทั่วไป',
     'se.profileSaved': 'บันทึกโปรไฟล์แล้ว', 'se.pwChanged': 'เปลี่ยนรหัสผ่านแล้ว', 'se.sysSaved': 'บันทึกตั้งค่าระบบแล้ว',
     'se.rulesSaved': 'บันทึกกติกาการยืมแล้ว',
+
+    // ---- nav additions ----
+    'nav.rooms': '🗺️ จองห้อง', 'nav.branches': '🏛️ สาขา',
+
+    // ---- notifications ----
+    'nt.title': 'การแจ้งเตือน', 'nt.empty': 'ไม่มีการแจ้งเตือน', 'nt.markAll': 'อ่านทั้งหมด',
+    'nt.markedAll': 'อ่านหมดแล้ว', 'nt.viewAll': 'ไปที่ชั้นหนังสือของฉัน',
+    'nt.res_ready': '📚 "{title}" พร้อมให้รับแล้ว — รับได้ภายใน 48 ชม.',
+    'nt.due_today': '⏰ "{title}" ครบกำหนดคืนวันนี้',
+    'nt.due_soon': '⏳ "{title}" จะครบกำหนดคืนในอีก {days} วัน',
+    'nt.overdue': '🚨 "{title}" เกินกำหนดคืนแล้ว {days} วัน',
+    'nt.digital_expiring': '📱 "{title}" จะหมดอายุในอีก {hours} ชม.',
+    'nt.fine': '💰 {title}',
+    'nt.welcome': '👋 ยินดีต้อนรับ {name}! เริ่มค้นหาหนังสือได้เลย',
+
+    // ---- reviews ----
+    'rv.section': '⭐ รีวิวจากสมาชิก ({n})', 'rv.none': 'ยังไม่มีรีวิว — เป็นคนแรกที่รีวิว!',
+    'rv.write': '✍️ เขียนรีวิว', 'rv.mine': 'รีวิวของฉัน', 'rv.placeholder': 'เล่าประสบการณ์การอ่าน (ถ้ามี)…',
+    'rv.post': 'โพสต์รีวิว', 'rv.needBorrow': 'ต้องยืมหนังสือเล่มนี้ก่อนจึงจะรีวิวได้',
+    'rv.saved': 'บันทึกรีวิวแล้ว', 'rv.deleted': 'ลบรีวิวแล้ว', 'rv.deleteConfirm': 'ลบรีวิวนี้?',
+    'rv.noRating': 'กรุณาเลือกคะแนนก่อน',
+
+    // ---- favorites ----
+    'fv.tab': '❤️ รายการโปรด', 'fv.add': 'เพิ่มในรายการโปรด', 'fv.remove': 'นำออกจากรายการโปรด',
+    'fv.empty': 'ยังไม่มีรายการโปรด', 'fv.hint': 'กด ❤️ บนหนังสือที่สนใจเพื่อเก็บไว้ดูภายหลัง',
+    'fv.saved': 'เพิ่มในรายการโปรดแล้ว', 'fv.removed': 'นำออกจากรายการโปรดแล้ว',
+
+    // ---- challenge ----
+    'ch.title': '🎯 Reading Challenge {y}', 'ch.join': 'ตั้งเป้าอ่านปีนี้', 'ch.targetLabel': 'เป้าหมาย (เล่ม)',
+    'ch.progress': 'อ่านแล้ว {n}/{t} เล่ม', 'ch.joined': 'คุณร่วมชาเลนจ์แล้ว', 'ch.done': '🎉 ครบเป้าหมายแล้ว ยอดเยี่ยม!',
+    'ch.setTarget': 'บันทึกเป้าหมาย', 'ch.left': 'เหลืออีก {n} เล่มก็ครบเป้า', 'ch.badges': '🏅 ตราประทับของฉัน',
+    'ch.noBadges': 'ยืมหนังสือเล่มแรกเพื่อปลดล็อกตราประทับแรกของคุณ!',
+    'bgd.first_loan': '📖 ยืมครั้งแรก', 'bgd.loans_10': '📚 นักอ่านตัวยง (10 เล่ม)', 'bgd.loans_50': '🏆 ราชาห้องสมุด (50 เล่ม)',
+    'bgd.digital_first': '📱 นักอ่านดิจิทัล', 'bgd.digital_10': '🌐 มือดิจิทัล (10 ครั้ง)', 'bgd.reviewer': '✍️ นักเขียนรีวิว',
+    'bgd.reviewer_10': '📝 นักวิจารณ์ (10 รีวิว)', 'bgd.wishlist_5': '❤️ นักสะสม (5 รายการโปรด)', 'bgd.challenge_done': '🎯 ครบเป้า Reading Challenge',
+
+    // ---- recommendations ----
+    'rc.section': '✨ แนะนำสำหรับคุณ', 'rc.basedOn': 'จากหมวดหมู่ที่คุณเคยยืม', 'rc.popular': 'ยอดนิยมในห้องสมุด',
+    'rl.section': '🔗 หนังสือที่เกี่ยวข้อง',
+
+    // ---- ISBN import ----
+    'mg.lookup': '🔍 ดึงข้อมูล', 'mg.lookuping': 'กำลังค้นหา…', 'mg.lookupDone': 'ดึงข้อมูลสำเร็จ — ตรวจสอบแล้วกดบันทึก',
+    'mg.lookupNone': 'ไม่พบข้อมูลจาก ISBN นี้', 'mg.coverDownloaded': 'ดาวน์โหลดปกแล้ว',
+    'mg.isbnPh': 'เช่น 9786162042854', 'mg.aiDescribe': '✨ สร้างคำอธิบายด้วย AI', 'mg.aiDescribing': 'AI กำลังเขียน…',
+    'mg.aiDescribed': 'ได้คำอธิบายแล้ว — ตรวจสอบและกดบันทึก',
+
+    // ---- AI ----
+    'ai.searchPh': '✨ ถาม AI เช่น "หนังสือจิตวิทยาสำหรับมือใหม่"', 'ai.searchBtn': 'ถาม AI', 'ai.searching': 'AI กำลังคิด…',
+    'ai.results': '✨ ผลค้นหา ({n} รายการ)', 'ai.offHint': 'ค้นหาแบบปกติ (เปิดใช้ AI ได้ที่หน้าตั้งค่า)',
+    'ai.fail': 'เรียก AI ไม่สำเร็จ',
+
+    // ---- export / print ----
+    'ex.csv': '⬇️ CSV', 'ex.pdf': '🖨️ PDF', 'ex.labels': '🏷️ พิมพ์บาร์โค้ด', 'ex.downloaded': 'ดาวน์โหลดไฟล์แล้ว',
+    'pr.print': '🖨️ พิมพ์ / บันทึก PDF', 'pr.date': 'พิมพ์เมื่อ {d}', 'pr.labelsTitle': '🏷️ ฉลากบาร์โค้ด — {t}',
+    'pr.total': 'รวม {n} รายการ', 'pr.branch': 'สาขา',
+
+    // ---- rooms ----
+    'rm.title': '🗺️ จองห้องอ่านหนังสือ / ห้องประชุม', 'rm.subtitle': 'เลือกห้อง วันที่ และช่วงเวลาที่ต้องการ',
+    'rm.capacity': '{n} ที่นั่ง', 'rm.pickDate': 'วันที่', 'rm.today': 'วันนี้', 'rm.tomorrow': 'พรุ่งนี้',
+    'rm.book': 'จอง', 'rm.booked': 'ถูกจอง', 'rm.mine': 'ของฉัน', 'rm.past': 'ผ่านแล้ว', 'rm.cancel': 'ยกเลิก',
+    'rm.success': 'จองสำเร็จ', 'rm.cancelled': 'ยกเลิกการจองแล้ว', 'rm.noRooms': 'ยังไม่มีห้องให้จอง',
+    'rm.myBookings': '📌 รายการจองของฉัน', 'rm.noMine': 'ยังไม่มีรายการจอง', 'rm.purpose': 'วัตถุประสงค์ (ถ้ามี)',
+    'rm.hours': 'เปิด 08:00–21:00 น. · จองครั้งละไม่เกิน 4 ชม. · ค้างการจองได้สูงสุด 2 รายการ',
+    'rm.addRoom': '＋ เพิ่มห้อง', 'rm.nameF': 'ชื่อห้อง', 'rm.capF': 'ความจุ (คน)', 'rm.descF': 'รายละเอียด',
+    'rm.active': 'เปิดใช้งาน', 'rm.inactive': 'ปิดใช้งาน', 'rm.toggle': 'สลับการใช้งาน',
+    'rm.bookedAt': '{s}–{e} น.', 'rm.by': 'โดย {n}', 'rm.until': 'ถึง {d}',
+
+    // ---- branches ----
+    'br.title': '🏛️ สาขาห้องสมุด', 'br.subtitle': 'จัดการสาขา และโอนย้ายเล่มหนังสือระหว่างสาขา',
+    'br.name': 'สาขา', 'br.address': 'ที่อยู่', 'br.items': 'หนังสือ', 'br.add': '＋ เพิ่มสาขา',
+    'br.added': 'เพิ่มสาขาแล้ว', 'br.deleted': 'ลบสาขาแล้ว', 'br.deleteConfirm': 'ลบสาขา "{n}"?',
+    'br.transfer': '🚚 โอนย้ายเล่ม', 'br.item': 'เล่ม (บาร์โค้ด)', 'br.to': 'ไปที่สาขา', 'br.main': 'ไม่ระบุสาขา (คลังกลาง)',
+    'br.doTransfer': 'โอนย้าย', 'br.transferred': 'โอนย้ายเล่มแล้ว', 'br.recent': '🕘 ประวัติโอนย้ายล่าสุด',
+    'br.nameF': 'ชื่อสาขา', 'br.addressF': 'ที่อยู่ (ถ้ามี)', 'br.noTransfers': 'ยังไม่มีประวัติโอนย้าย',
+
+    // ---- promptpay ----
+    'dk.promptpay': 'PromptPay QR', 'dk.scanHint': 'สแกน QR ด้วยแอปธนาคารเพื่อชำระ {a} บาท',
+    'dk.payee': 'ผู้รับเงิน: {n}', 'dk.noPromptpay': 'ยังไม่ได้ตั้งค่าเลขพร้อมเพย์ — ไปที่หน้าตั้งค่าระบบ',
+    'dk.batchNote': 'ยืมต่อได้ทันที — สแกนเล่มถัดไปได้เลย', 'dk.checkedSummary': 'ยืมแล้ว {n} เล่มในรอบนี้',
+    'dk.dupScan': 'สแกนซ้ำ — เล่มนี้อยู่ในรายการแล้ว',
+
+    // ---- settings additions ----
+    'se.promptpayId': 'เลขพร้อมเพย์ (เบอร์โทร / เลขบัตร ปชช.)', 'se.promptpayName': 'ชื่อบัญชีผู้รับเงิน',
+    'se.aiSection': '🤖 AI Assistant', 'se.aiEnabled': 'เปิดใช้งาน AI', 'se.aiBaseUrl': 'AI API Base URL (OpenAI-compatible)',
+    'se.aiModel': 'ชื่อโมเดล', 'se.aiKey': 'AI API Key', 'se.aiKeySet': 'ตั้งค่าแล้ว — เว้นว่างเพื่อคงค่าเดิม',
+    'se.aiHint': 'รองรับบริการแบบ OpenAI Chat Completions (OpenAI, Claude via proxy, Ollama ฯลฯ)',
+    'se.payment': '💳 การชำระเงิน',
   },
 
   en: {
@@ -311,5 +398,92 @@ export const translations = {
     'se.student': 'Student', 'se.teacher': 'Teacher', 'se.general': 'General',
     'se.profileSaved': 'Profile saved', 'se.pwChanged': 'Password changed', 'se.sysSaved': 'System settings saved',
     'se.rulesSaved': 'Borrowing rules saved',
+
+    // ---- nav additions ----
+    'nav.rooms': '🗺️ Room booking', 'nav.branches': '🏛️ Branches',
+
+    // ---- notifications ----
+    'nt.title': 'Notifications', 'nt.empty': 'No notifications', 'nt.markAll': 'Mark all read',
+    'nt.markedAll': 'All marked read', 'nt.viewAll': 'Go to My Shelf',
+    'nt.res_ready': '📚 "{title}" is ready for pickup (48h hold)',
+    'nt.due_today': '⏰ "{title}" is due today',
+    'nt.due_soon': '⏳ "{title}" is due in {days} days',
+    'nt.overdue': '🚨 "{title}" is {days} days overdue',
+    'nt.digital_expiring': '📱 "{title}" expires in {hours}h',
+    'nt.fine': '💰 {title}',
+    'nt.welcome': '👋 Welcome {name}! Start exploring the catalog',
+
+    // ---- reviews ----
+    'rv.section': '⭐ Member reviews ({n})', 'rv.none': 'No reviews yet — be the first!',
+    'rv.write': '✍️ Write a review', 'rv.mine': 'My review', 'rv.placeholder': 'Share your reading experience (optional)…',
+    'rv.post': 'Post review', 'rv.needBorrow': 'You must borrow this book (physical or digital) before reviewing it',
+    'rv.saved': 'Review saved', 'rv.deleted': 'Review deleted', 'rv.deleteConfirm': 'Delete this review?',
+    'rv.noRating': 'Please pick a star rating first',
+
+    // ---- favorites ----
+    'fv.tab': '❤️ Favorites', 'fv.add': 'Add to favorites', 'fv.remove': 'Remove from favorites',
+    'fv.empty': 'No favorites yet', 'fv.hint': 'Tap ❤️ on books you like to keep them here',
+    'fv.saved': 'Added to favorites', 'fv.removed': 'Removed from favorites',
+
+    // ---- challenge ----
+    'ch.title': '🎯 Reading Challenge {y}', 'ch.join': 'Set this year\'s goal', 'ch.targetLabel': 'Goal (books)',
+    'ch.progress': '{n}/{t} books read', 'ch.joined': 'You joined this challenge', 'ch.done': '🎉 Goal reached — amazing!',
+    'ch.setTarget': 'Save goal', 'ch.left': '{n} books to go', 'ch.badges': '🏅 My badges',
+    'ch.noBadges': 'Borrow your first book to unlock the first badge!',
+    'bgd.first_loan': '📖 First borrow', 'bgd.loans_10': '📚 Bookworm (10 books)', 'bgd.loans_50': '🏆 Library royalty (50 books)',
+    'bgd.digital_first': '📱 Digital reader', 'bgd.digital_10': '🌐 Digital native (10 loans)', 'bgd.reviewer': '✍️ Reviewer',
+    'bgd.reviewer_10': '📝 Critic (10 reviews)', 'bgd.wishlist_5': '❤️ Collector (5 favorites)', 'bgd.challenge_done': '🎯 Challenge goal reached',
+
+    // ---- recommendations ----
+    'rc.section': '✨ Recommended for you', 'rc.basedOn': 'Based on categories you borrowed', 'rc.popular': 'Popular in the library',
+    'rl.section': '🔗 Related books',
+
+    // ---- ISBN import ----
+    'mg.lookup': '🔍 Fetch', 'mg.lookuping': 'Searching…', 'mg.lookupDone': 'Metadata fetched — review and save',
+    'mg.lookupNone': 'No metadata found for this ISBN', 'mg.coverDownloaded': 'Cover downloaded',
+    'mg.isbnPh': 'e.g. 9780134685991', 'mg.aiDescribe': '✨ AI description', 'mg.aiDescribing': 'AI is writing…',
+    'mg.aiDescribed': 'Description generated — review and save',
+
+    // ---- AI ----
+    'ai.searchPh': '✨ Ask AI, e.g. "beginner-friendly psychology books"', 'ai.searchBtn': 'Ask AI', 'ai.searching': 'AI is thinking…',
+    'ai.results': '✨ Results ({n})', 'ai.offHint': 'Regular search (enable AI in Settings)',
+    'ai.fail': 'AI request failed',
+
+    // ---- export / print ----
+    'ex.csv': '⬇️ CSV', 'ex.pdf': '🖨️ PDF', 'ex.labels': '🏷️ Print labels', 'ex.downloaded': 'File downloaded',
+    'pr.print': '🖨️ Print / Save as PDF', 'pr.date': 'Printed {d}', 'pr.labelsTitle': '🏷️ Barcode labels — {t}',
+    'pr.total': '{n} items', 'pr.branch': 'Branch',
+
+    // ---- rooms ----
+    'rm.title': '🗺️ Study Room & Meeting Room Booking', 'rm.subtitle': 'Pick a room, a date and a time slot',
+    'rm.capacity': '{n} seats', 'rm.pickDate': 'Date', 'rm.today': 'Today', 'rm.tomorrow': 'Tomorrow',
+    'rm.book': 'Book', 'rm.booked': 'Booked', 'rm.mine': 'Yours', 'rm.past': 'Past', 'rm.cancel': 'Cancel',
+    'rm.success': 'Booked successfully', 'rm.cancelled': 'Booking cancelled', 'rm.noRooms': 'No rooms available yet',
+    'rm.myBookings': '📌 My bookings', 'rm.noMine': 'No bookings yet', 'rm.purpose': 'Purpose (optional)',
+    'rm.hours': 'Open 08:00–21:00 · max 4h per booking · up to 2 upcoming bookings',
+    'rm.addRoom': '＋ Add room', 'rm.nameF': 'Room name', 'rm.capF': 'Capacity (seats)', 'rm.descF': 'Description',
+    'rm.active': 'Active', 'rm.inactive': 'Inactive', 'rm.toggle': 'Toggle active',
+    'rm.bookedAt': '{s}–{e}', 'rm.by': 'by {n}', 'rm.until': 'until {d}',
+
+    // ---- branches ----
+    'br.title': '🏛️ Library Branches', 'br.subtitle': 'Manage branches and transfer copies between them',
+    'br.name': 'Branch', 'br.address': 'Address', 'br.items': 'Copies', 'br.add': '＋ Add branch',
+    'br.added': 'Branch added', 'br.deleted': 'Branch deleted', 'br.deleteConfirm': 'Delete branch "{n}"?',
+    'br.transfer': '🚚 Transfer copy', 'br.item': 'Copy (barcode)', 'br.to': 'To branch', 'br.main': 'Unassigned (main warehouse)',
+    'br.doTransfer': 'Transfer', 'br.transferred': 'Copy transferred', 'br.recent': '🕘 Recent transfers',
+    'br.nameF': 'Branch name', 'br.addressF': 'Address (optional)', 'br.noTransfers': 'No transfers yet',
+
+    // ---- promptpay ----
+    'dk.promptpay': 'PromptPay QR', 'dk.scanHint': 'Scan with any banking app to pay {a} THB',
+    'dk.payee': 'Payee: {n}', 'dk.noPromptpay': 'PromptPay ID not configured — set it in system settings',
+    'dk.batchNote': 'Keep going — scan the next copy right away', 'dk.checkedSummary': '{n} books checked out this session',
+    'dk.dupScan': 'Already scanned — this copy is in the list',
+
+    // ---- settings additions ----
+    'se.promptpayId': 'PromptPay ID (phone / national ID)', 'se.promptpayName': 'Payee account name',
+    'se.aiSection': '🤖 AI Assistant', 'se.aiEnabled': 'Enable AI', 'se.aiBaseUrl': 'AI API base URL (OpenAI-compatible)',
+    'se.aiModel': 'Model name', 'se.aiKey': 'AI API key', 'se.aiKeySet': 'Set — leave blank to keep the current key',
+    'se.aiHint': 'Works with any OpenAI-compatible Chat Completions API (OpenAI, proxies, Ollama, …)',
+    'se.payment': '💳 Payments',
   },
 };

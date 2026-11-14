@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { api, fmtDate } from '../api.js';
+import { Link, useNavigate } from 'react-router-dom';
+import { api, apiDownload, fmtDate } from '../api.js';
 import { useSettings } from '../context/AppSettings.jsx';
-import { BarChart, Cover, dueInfo, EmptyState, Spinner, StatCard, StatusBadge } from '../components/ui.jsx';
+import { BarChart, Cover, dueInfo, EmptyState, Spinner, StatCard, StatusBadge, useToast } from '../components/ui.jsx';
 
 export default function AdminDashboardPage() {
   const { t } = useSettings();
+  const { toast } = useToast();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [overdue, setOverdue] = useState(null);
   const [error, setError] = useState(null);
@@ -19,6 +21,15 @@ export default function AdminDashboardPage() {
       .catch((e) => setError(e.message));
   }, []);
 
+  const exportCsv = async (what) => {
+    try {
+      await apiDownload(`/export/${what}`, `${what}-${new Date().toISOString().slice(0, 10)}.csv`);
+      toast(t('ex.downloaded'), 'success');
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  };
+
   if (error) return <EmptyState icon="⚠️" title={error} />;
   if (!data) return <Spinner />;
 
@@ -26,7 +37,15 @@ export default function AdminDashboardPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">{t('ad.title')}</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{t('ad.title')}</h1>
+        <div className="flex gap-2">
+          <button className="btn-secondary btn-sm" onClick={() => exportCsv('loans')}>{t('ex.csv')} · {t('dk.active')}</button>
+          <button className="btn-secondary btn-sm" onClick={() => exportCsv('overdue')}>{t('ex.csv')} · {t('st.overdue')}</button>
+          <button className="btn-secondary btn-sm" onClick={() => exportCsv('books')}>{t('ex.csv')} · {t('mg.book')}</button>
+          <button className="btn-secondary btn-sm" onClick={() => navigate('/print/overdue')}>{t('ex.pdf')}</button>
+        </div>
+      </div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatCard icon="📚" label={t('ad.books')} value={totals.books} sub={t('ad.copiesSub', { n: totals.copies, a: totals.copies_available })} />
@@ -40,12 +59,12 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="card p-5">
+        <div className="card min-w-0 p-5">
           <h2 className="mb-4 font-semibold">{t('ad.chart')}</h2>
           <BarChart data={data.circulation} />
         </div>
 
-        <div className="card p-5">
+        <div className="card min-w-0 p-5">
           <h2 className="mb-4 font-semibold">{t('ad.topBooks')}</h2>
           <ol className="space-y-3">
             {data.topBooks.map((b, i) => (
@@ -60,7 +79,7 @@ export default function AdminDashboardPage() {
           </ol>
         </div>
 
-        <div className="card p-5">
+        <div className="card min-w-0 p-5">
           <h2 className="mb-4 font-semibold">{t('ad.topDigital')}</h2>
           <ol className="space-y-3">
             {data.topDigital.map((b, i) => (
@@ -78,7 +97,7 @@ export default function AdminDashboardPage() {
           </ol>
         </div>
 
-        <div className="card p-5">
+        <div className="card min-w-0 p-5">
           <h2 className="mb-4 font-semibold">{t('ad.overdueTitle')}</h2>
           {overdue.length === 0 ? (
             <p className="py-6 text-center text-sm text-emerald-600">{t('ad.noOverdue')}</p>

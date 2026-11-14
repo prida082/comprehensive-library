@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { db, now, hoursFromNow, getSetting, audit } from '../db.js';
+import { db, now, hoursFromNow, getSetting, audit, notify } from '../db.js';
 import { authenticate, requireRole } from '../auth.js';
 
 const router = Router();
@@ -101,6 +101,12 @@ router.delete('/:id', (req, res) => {
       db.prepare("UPDATE book_items SET status = 'reserved' WHERE id = ?").run(r.item_id);
       db.prepare("UPDATE reservations SET status = 'ready', item_id = ?, ready_at = ?, expires_at = ? WHERE id = ?").run(
         r.item_id, now(), hoursFromNow(parseInt(getSetting('reservation_hold_hours', 48))), next.id
+      );
+      const bookTitle = db.prepare('SELECT title FROM books WHERE id = ?').get(r.book_id)?.title || '';
+      notify(
+        next.user_id, 'res_ready', `res-ready-${next.id}`,
+        `หนังสือ "${bookTitle}" ที่คุณจองพร้อมให้รับแล้ว — รับได้ภายใน 48 ชั่วโมง`,
+        '/shelf', { title: bookTitle }
       );
     }
   }

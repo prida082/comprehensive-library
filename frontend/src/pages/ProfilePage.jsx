@@ -16,6 +16,10 @@ export default function ProfilePage() {
   const [pwSaving, setPwSaving] = useState(false);
   const [avatarSaving, setAvatarSaving] = useState(false);
 
+  // reading challenge
+  const [challenge, setChallenge] = useState(null);
+  const [target, setTarget] = useState('');
+
   // editable profile fields
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -30,11 +34,16 @@ export default function ProfilePage() {
     Promise.all([
       api('/loans?status=all').catch(() => ({ items: [] })),
       api('/digital/loans/mine').catch(() => []),
-    ]).then(([loanRes, digRes]) => {
+      api('/challenges/me').catch(() => null),
+    ]).then(([loanRes, digRes, ch]) => {
       if (!alive) return;
       setLoans(loanRes.items || loanRes || []);
       const dig = Array.isArray(digRes) ? digRes : digRes.items || [];
       setDigitalCount(dig.filter((d) => d.active === 1 || d.active === true).length);
+      if (ch) {
+        setChallenge(ch);
+        setTarget(ch.target || 12);
+      }
       setLoading(false);
     });
     return () => { alive = false; };
@@ -107,6 +116,16 @@ export default function ProfilePage() {
       toast(err.message, 'error');
     } finally {
       setAvatarSaving(false);
+    }
+  };
+
+  const saveTarget = async () => {
+    try {
+      const ch = await api('/challenges/me', { method: 'PUT', json: { target: Number(target) } });
+      setChallenge((c) => ({ ...c, target: ch.target, joined: true }));
+      toast(t('ch.setTarget'), 'success');
+    } catch (err) {
+      toast(err.message, 'error');
     }
   };
 
@@ -186,8 +205,9 @@ export default function ProfilePage() {
           </form>
         </div>
 
-        {/* ---- Right: stats + password + history ---- */}
-        <div className="space-y-6 lg:col-span-3">
+        {/* ---- Right: stats + password + history (min-w-0 so the wide history
+             table doesn't stretch the page on phones) ---- */}
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <StatCard icon="📖" label={t('pf.activeLoans')} value={activeLoans.length} tone="blue" />
             <StatCard icon="📚" label={t('pf.totalLoans')} value={loans.length} tone="emerald" />
@@ -195,6 +215,61 @@ export default function ProfilePage() {
             <StatCard icon="💰" label={t('pf.fines')} value={`${unpaidFine.toFixed(0)} ${t('c.baht')}`} tone={unpaidFine ? 'amber' : 'slate'} />
             <StatCard icon="📱" label={t('pf.digital')} value={digitalCount} tone="violet" />
           </div>
+
+          {/* ---------- reading challenge ---------- */}
+          {challenge && (
+            <div className="card p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="font-semibold">{t('ch.title', { y: challenge.year })}</h3>
+                {challenge.target && challenge.books_read >= challenge.target && (
+                  <span className="badge bg-emerald-100 text-emerald-700">{t('ch.done')}</span>
+                )}
+              </div>
+
+              {challenge.joined && challenge.target ? (
+                <>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl font-bold text-blue-700 dark:text-blue-400">{challenge.books_read}</span>
+                    <span className="text-slate-400">/ {challenge.target} {t('ch.targetLabel')}</span>
+                  </div>
+                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all"
+                      style={{ width: `${Math.min(100, (challenge.books_read / challenge.target) * 100)}%` }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                    {challenge.books_read >= challenge.target ? t('ch.done') : t('ch.left', { n: challenge.target - challenge.books_read })}
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-slate-500 dark:text-slate-400">{t('ch.join')}</p>
+              )}
+
+              <div className="mt-3 flex items-end gap-2">
+                <div className="w-28">
+                  <label className="label">{t('ch.targetLabel')}</label>
+                  <input className="input py-1.5" type="number" min="1" max="365" value={target} onChange={(e) => setTarget(e.target.value)} />
+                </div>
+                <button className="btn-secondary btn-sm mb-0.5" disabled={!target || Number(target) < 1} onClick={saveTarget}>
+                  {t('ch.setTarget')}
+                </button>
+              </div>
+
+              <h4 className="mb-2 mt-4 text-sm font-semibold">{t('ch.badges')}</h4>
+              {challenge.badges.length === 0 ? (
+                <p className="text-xs text-slate-400">{t('ch.noBadges')}</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {challenge.badges.map((b) => (
+                    <span key={b} className="badge bg-amber-100 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-900/40 dark:text-amber-200 dark:ring-amber-800">
+                      {t(`bgd.${b}`)}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <form onSubmit={changePassword} className="card space-y-4 p-5">
             <h3 className="font-semibold">{t('pf.changePw')}</h3>

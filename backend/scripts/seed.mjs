@@ -19,6 +19,8 @@ DELETE FROM audit_logs; DELETE FROM payments; DELETE FROM loans; DELETE FROM res
 DELETE FROM digital_loans; DELETE FROM reading_sessions; DELETE FROM reading_progress;
 DELETE FROM highlights; DELETE FROM ebook_files; DELETE FROM book_items; DELETE FROM books;
 DELETE FROM users; DELETE FROM borrow_rules; DELETE FROM settings;
+DELETE FROM book_reviews; DELETE FROM favorites; DELETE FROM notifications; DELETE FROM user_challenges;
+DELETE FROM room_bookings; DELETE FROM rooms; DELETE FROM item_transfers; DELETE FROM branches;
 DELETE FROM sqlite_sequence;
 `);
 
@@ -183,6 +185,72 @@ console.log('✓ audit logs, payments');
 db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('digital_concurrent_limit', '3');
 db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('digital_loan_days', '14');
 db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('reservation_hold_hours', '48');
+db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('promptpay_id', '0812345678');
+db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('promptpay_name', 'หอสมุดกลาง — Demo College');
+db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('ai_enabled', '0');
+db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('ai_base_url', 'https://api.openai.com/v1');
+db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('ai_model', 'gpt-4o-mini');
+
+// ---------- branches ----------
+const insertBranch = db.prepare('INSERT INTO branches (name, address, created_at) VALUES (?, ?, ?)');
+const branchSci = insertBranch.run('หอสมุดวิทยาศาสตร์', 'อาคารวิทยาศาสตร์ ชั้น 2', t(40)).lastInsertRowid;
+const branchHum = insertBranch.run('หอสมุดมนุษยศาสตร์', 'อาคารศิลปศาสตร์ ชั้น 1', t(40)).lastInsertRowid;
+const setItemBranch = db.prepare('UPDATE book_items SET branch_id = ? WHERE id = ?');
+for (let i = 0; i < books.length; i++) {
+  const target = i % 3 === 2 ? null : i < 6 ? branchSci : branchHum; // every 3rd book stays in the main warehouse
+  for (const itemId of books[i].itemIds) setItemBranch.run(target, itemId);
+}
+db.prepare('INSERT INTO item_transfers (item_id, from_branch_id, to_branch_id, transferred_by, created_at) VALUES (?, ?, ?, ?, ?)')
+  .run(books[11].itemIds[1], branchSci, branchHum, libId, t(5));
+console.log(`✓ branches (2) + 1 transfer record`);
+
+// ---------- reviews ----------
+const insertReview = db.prepare('INSERT INTO book_reviews (book_id, user_id, rating, comment, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)');
+const REVIEWS = [
+  [0, 'student1', 5, 'อ่านสนุกมาก ภาษาเข้าใจง่าย เหมาะกับผู้เริ่มต้น'],
+  [0, 'member1', 4, 'เนื้อหาดี แต่บางบทอธิบายสั้นไปหน่อย'],
+  [0, 'teacher1', 5, 'ใช้ประกอบการสอนได้ดีมาก แนะนำให้นักศึกษา'],
+  [2, 'member1', 4, 'ตัวอย่างชัดเจน ฝึกตามได้จริง'],
+  [2, 'member2', 5, 'หนังสือที่ดีที่สุดในหมวดนี้แล้ว'],
+  [5, 'student1', 4, 'ภาพประกอบสวยมาก อ่านเพลิน'],
+  [7, 'member2', 3, 'เนื้อหาโอเค แต่การจัดเรียงบทค่อนข้างสับสน'],
+  [9, 'teacher1', 4, 'ข้อมูลอัปเดต อ้างอิงครบถ้วน'],
+  [4, 'member3', 4, 'แผนที่ละเอียด เหมาะกับการทำรายงาน'],
+];
+for (const [bookIdx, username, rating, comment] of REVIEWS) {
+  insertReview.run(books[bookIdx].id, userByName[username], rating, comment, t(6), t(6));
+}
+console.log(`✓ ${REVIEWS.length} reviews`);
+
+// ---------- favorites (wishlist) ----------
+const insertFav = db.prepare('INSERT INTO favorites (user_id, book_id, created_at) VALUES (?, ?, ?)');
+const FAVS = [
+  ['student1', 5], ['student1', 7], ['student1', 9],
+  ['member1', 0], ['member1', 3], ['member1', 9], ['member1', 2], ['member1', 6],
+  ['teacher1', 2], ['teacher1', 8],
+  ['member2', 0],
+];
+for (const [username, bookIdx] of FAVS) insertFav.run(userByName[username], books[bookIdx].id, t(4));
+console.log(`✓ ${FAVS.length} favorites`);
+
+// ---------- reading challenge ----------
+const insertChallenge = db.prepare('INSERT INTO user_challenges (user_id, year, target, updated_at) VALUES (?, ?, ?, ?)');
+const year = new Date().getFullYear();
+insertChallenge.run(userByName['student1'], year, 12, t(3));
+insertChallenge.run(userByName['member1'], year, 8, t(3));
+insertChallenge.run(userByName['teacher1'], year, 24, t(3));
+console.log('✓ reading challenges (3 members joined)');
+
+// ---------- rooms & bookings ----------
+const insertRoom = db.prepare('INSERT INTO rooms (name, capacity, description, active, created_at) VALUES (?, ?, ?, 1, ?)');
+const roomGroup = insertRoom.run('ห้องอ่านหนังสือกลุ่ม 1', 6, 'พร้อมจอมอนิเตอร์และกระดานไวท์บอร์ด', t(20)).lastInsertRowid;
+const roomMeet = insertRoom.run('ห้องประชุมเล็ก', 8, 'สำหรับประชุมชมรม / กิจกรรมกลุ่ม', t(20)).lastInsertRowid;
+const tomorrow = d(-1); // local date string of tomorrow
+db.prepare("INSERT INTO room_bookings (room_id, user_id, date, start_time, end_time, purpose, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'booked', ?)")
+  .run(roomGroup, userByName['student1'], tomorrow, '10:00', '12:00', 'ติวสอบกลุ่ม', t(0.5));
+db.prepare("INSERT INTO room_bookings (room_id, user_id, date, start_time, end_time, purpose, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'booked', ?)")
+  .run(roomMeet, userByName['teacher1'], tomorrow, '14:00', '16:00', 'ประชุมชมรมอ่านหนังสือ', t(0.4));
+console.log('✓ rooms (2) + 2 bookings (tomorrow)');
 
 console.log('\n🎉 Seed complete!');
 console.log('   บัญชีทดสอบ: admin/admin123 · librarian/librarian123 · student1/student123 · teacher1/teacher123 · member1/member123');

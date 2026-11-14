@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../api.js';
+import { useNavigate } from 'react-router-dom';
+import { api, apiDownload } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSettings } from '../context/AppSettings.jsx';
 import { EmptyState, Spinner, StatusBadge, useToast } from '../components/ui.jsx';
@@ -8,6 +9,7 @@ export default function MembersPage() {
   const { user: me } = useAuth();
   const { t } = useSettings();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [users, setUsers] = useState(null);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
@@ -56,6 +58,20 @@ export default function MembersPage() {
             <option value="librarian">{t('role.librarian')}</option>
             <option value="admin">{t('role.admin')}</option>
           </select>
+          <button
+            className="btn-secondary"
+            onClick={async () => {
+              try {
+                await apiDownload('/export/members', `members-${new Date().toISOString().slice(0, 10)}.csv`);
+                toast(t('ex.downloaded'), 'success');
+              } catch (e) {
+                toast(e.message, 'error');
+              }
+            }}
+          >
+            {t('ex.csv')}
+          </button>
+          <button className="btn-secondary" onClick={() => navigate('/print/members')}>{t('ex.pdf')}</button>
         </div>
       </div>
 

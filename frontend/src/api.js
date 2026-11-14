@@ -53,6 +53,33 @@ export async function api(path, opts = {}) {
   return res.json();
 }
 
+// Download an authenticated file (e.g. CSV export) as a blob
+export async function apiDownload(path, filename) {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(getServerBase() + '/api' + path, { headers });
+  if (!res.ok) {
+    let msg = res.statusText;
+    try {
+      const j = await res.json();
+      msg = j.error || msg;
+    } catch {
+      /* keep statusText */
+    }
+    throw new Error(msg);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 // The cosmetic filename lets client libraries (e.g. EPUB.js) detect the format.
 export const streamUrl = (fileId, filename = 'file') =>
   `${getServerBase()}/api/files/${fileId}/stream/${encodeURIComponent(filename)}?token=${encodeURIComponent(getToken() || '')}`;

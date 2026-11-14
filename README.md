@@ -4,7 +4,7 @@
 
 > **สถานะโปรเจค:**
 >
->  MVP ที่รันได้จริงทั้งระบบ (Full-stack) — ติดตั้งและใช้งานได้ทันทีโดยไม่ต้องติดตั้งฐานข้อมูลหรือบริการภายนอกใด ๆ พร้อม **Windows Installer (.exe)** และ **Android APK** (ดู [Windows Installer](#-สร้าง-windows-installer-exe) และ [Android APK](#-android-apk-แอปมือถือ--ไคลเอนต์เชื่อมต่อเซิร์ฟเวอร์))
+>  MVP ที่รันได้จริงทั้งระบบ (Full-stack) — ติดตั้งและใช้งานได้ทันทีโดยไม่ต้องติดตั้งฐานข้อมูลหรือบริการภายนอกใด ๆ พร้อม **Windows Installer (.exe)** และ **Android APK** (ดู [Windows Installer](#-สร้าง-windows-installer-exe) และ [Android APK](#-android-apk-แอปมือถือ--ไคลเอนต์เชื่อมต่อเซิร์ฟเวอร์)) + ฟีเจอร์เสริมครบ: รีวิว, Wishlist, แจ้งเตือน, Reading Challenge, คำแนะนำ, AI Assistant, ISBN Import, ยืมหลายเล่ม, PromptPay QR, หลายสาขา, จองห้อง, Export CSV/PDF
 
 
 
@@ -79,6 +79,32 @@
 
 * **Audit Logs:** บันทึกการทำงานสำคัญของเจ้าหน้าที่และระบบ (ใคร ทำอะไร เมื่อไร)
 
+* **Export:** ดาวน์โหลดรายงานเป็น **CSV** (เปิดใน Excel ภาษาไทยได้ทันที) หรือเปิดหน้า **Print/PDF** ที่จัดรูปแล้ว (หนังสือ / สมาชิก / เกินกำหนด / ฉลากบาร์โค้ด Code 128)
+
+### 5. ✨ ชุมชนและฟีเจอร์เสริม (Social, Engagement & AI) ✅
+
+* **รีวิวและคะแนน (Reviews & Ratings):** สมาชิกที่ยืมเล่มนั้น (เล่มจริงหรือดิจิทัล) ให้ดาว 1–5 + คอมเมนต์ แก้ไขซ้ำได้ — คะแนนเฉลี่ยแสดงบนการ์ดหนังสือทุกที่
+
+* **รายการโปรด (Wishlist):** กด ❤️ เก็บหนังสือที่สนใจ ดูรวมได้ใน tab ใหม่ของ "ชั้นหนังสือของฉัน"
+
+* **การแจ้งเตือน (In-app Notifications):** กระดิ่งพร้อม badge จำนวนที่ยังไม่อ่าน — แจ้งอัตโนมัติเมื่อ หนังสือที่จองพร้อมรับ / ใกล้ครบกำหนดคืน (3 วัน, วันสุดท้าย) / เกินกำหนด (รายวัน) / สื่อดิจิทัลใกล้หมดอายุ / ค่าปรับ
+
+* **Reading Challenge & Badges:** ตั้งเป้าอ่านปีนี้ N เล่ม ดู progress bar + ปลดล็อกตราประทับ 9 แบบ (ยืมครั้งแรก, นักอ่านตัวยง, นักเขียนรีวิว ฯลฯ) ในหน้าโปรไฟล์
+
+* **หนังสือแนะนำ (Recommendations):** แนะนำจากหมวดหมู่/ผู้แต่งที่เคยยืม (fallback: ยอดนิยม) + "หนังสือที่เกี่ยวข้อง" ในหน้ารายละเอียด
+
+* **AI Assistant (เปิด/ปิดได้):** ช่องค้นหาด้วยภาษาธรรมชาติ (เช่น "หนังสือจิตวิทยาสำหรับมือใหม่") และปุ่มสร้างคำอธิบายหนังสืออัตโนมัติสำหรับบรรณารักษ์ — รองรับทุกบริการแบบ OpenAI-compatible (ตั้งค่า API Key/Model ที่หน้าตั้งค่า) เมื่อไม่เปิดใช้ ระบบค้นหาแบบ heuristic ภาษาไทยให้อัตโนมัติ
+
+* **Import จาก ISBN:** พิมพ์ ISBN แล้วกด "ดึงข้อมูล" — เติมชื่อเรื่อง/ผู้แต่ง/สำนักพิมพ์/คำอธิบายจาก Open Library + Google Books พร้อม **ดาวน์โหลดปกหนังสืออัตโนมัติ**
+
+* **ยืมหลายเล่มติด (Batch Checkout):** ที่เคาน์เตอร์ สแกนหนังสือหลายเล่มก่อน แล้วเลือกสมาชิกทีเดียว — ระบบยืมทีละเล่มพร้อมสรุปผลรายเล่ม (เล่มไหนเกินโควตาแจ้งทันทีโดยเล่มอื่นยังยืมได้)
+
+* **PromptPay QR:** ตั้งค่าเลขพร้อมเพย์ได้ในระบบ — ตอนเก็บค่าปรับเลือกวิธี "PromptPay QR" ระบบสร้าง QR พร้อมยอดเงินให้สแกนชำระทันที
+
+* **ห้องสมุดหลายสาขา (Branches):** สร้างสาขา, กำหนดสาขาให้เล่มหนังสือ, โอนย้ายเล่มระหว่างสาขาพร้อมประวัติ — แสดงสาขาในหน้ารายละเอียดหนังสือและหน้าจัดการ
+
+* **จองห้องอ่านหนังสือ / ห้องประชุม (Room Booking):** ตารางสล็อตเวลารายห้อง (08:00–21:00, สล็อต 2 ชม.) เลือกวันที่, ตรวจเวลาทับซ้อน, จำกัดจองล่วงหน้า 2 รายการ/คน, ยกเลิกได้ — บรรณารักษ์เพิ่ม/ปิดห้องได้
+
 
 
 ***
@@ -152,38 +178,56 @@ comprehensive-library/
 │       ├── auth.js            # JWT middleware + RBAC guard
 │       └── routes/
 │           ├── auth.js        # สมัคร/เข้าสู่ระบบ/ข้อมูลฉัน
-│           ├── books.js       # แคตตาล็อก + CRUD + สำเนาเล่ม
-│           ├── loans.js       # ยืม/คืน/ต่ออายุ/ค่าปรับ/ชำระเงิน
+│           ├── books.js       # แคตตาล็อก + CRUD + สำเนาเล่ม + ISBN import
+│           ├── loans.js       # ยืม/คืน/ต่ออายุ/ค่าปรับ/ชำระเงิน + batch
 │           ├── reservations.js# คิวจอง
 │           ├── digital.js     # ยืมดิจิทัล/ความก้าวหน้า/ไฮไลต์
 │           ├── files.js       # Streaming สื่อ (Token-Gated + Range)
 │           ├── reports.js     # Dashboard/รายงาน/Audit Logs
 │           ├── users.js       # จัดการสมาชิก (Librarian/Admin)
 │           ├── upload.js      # อัปโหลดปก/สื่อ/ภาพโปรไฟล์
-│           └── settings.js    # กติกายืม/ค่าปรับ/ตั้งค่าระบบ
+│           ├── settings.js    # กติกายืม/ค่าปรับ/พร้อมเพย์/AI
+│           ├── reviews.js     # รีวิวและคะแนนหนังสือ
+│           ├── favorites.js   # รายการโปรด (wishlist)
+│           ├── notifications.js # การแจ้งเตือน + reminder sweep
+│           ├── challenges.js  # Reading Challenge + badges
+│           ├── recommendations.js # หนังสือแนะนำตามประวัติ
+│           ├── branches.js    # สาขา + โอนย้ายเล่ม
+│           ├── rooms.js       # จองห้องอ่านหนังสือ/ประชุม
+│           ├── ai.js          # AI ค้นหา/คำอธิบาย (OpenAI-compatible)
+│           └── export.js      # รายงาน CSV (books/members/loans/overdue)
 ├── frontend/
 │   ├── package.json
 │   ├── vite.config.js         # proxy /api, /covers, /avatars → backend
 │   ├── index.html
 │   └── src/
 │       ├── main.jsx, App.jsx
-│       ├── api.js             # fetch wrapper + JWT + serverBase (สำหรับแอปมือถือ)
-│       ├── context/AuthContext.jsx
-│       ├── components/        # Layout (แสดงภาพโปรไฟล์), BookCard, Modal, ...
+│       ├── api.js             # fetch wrapper + JWT + serverBase + CSV download (สำหรับแอปมือถือ)
+│       ├── i18n.js            # พจนานุกรมไทย/อังกฤษ (สลับภาษาได้ทุกหน้า)
+│       ├── lib/
+│       │   ├── promptpay.js   # สร้าง PromptPay QR payload (EMVCo + CRC16)
+│       │   └── barcode.js     # สร้างบาร์โค้ด Code 128 เป็น SVG (สำหรับฉลาก)
+│       ├── context/
+│       │   ├── AuthContext.jsx
+│       │   └── AppSettings.jsx # ธีมสว่าง/มืด + ภาษา TH/EN
+│       ├── components/        # Layout (แสดงภาพโปรไฟล์ + 🔔 แจ้งเตือน), BookCard (❤️/คะแนน), RatingStars, NotificationBell, Modal, ...
 │       └── pages/
 │           ├── LoginPage / RegisterPage
-│           ├── CatalogPage          # ค้นหา/กรองแคตตาล็อก
-│           ├── BookDetailPage       # รายละเอียด + ยืม/จอง/ยืมดิจิทัล
-│           ├── MyShelfPage          # รายการยืม/จอง/ดิจิทัลของฉัน
+│           ├── CatalogPage          # ค้นหา/กรอง + 🔍 AI search + ✨ แนะนำสำหรับคุณ
+│           ├── BookDetailPage       # รายละเอียด + ยืม/จอง/ยืมดิจิทัล + ⭐ รีวิว + ❤️ + หนังสือที่เกี่ยวข้อง
+│           ├── MyShelfPage          # ยืม/จอง/ดิจิทัล/❤️ รายการโปรด ของฉัน
+│           ├── RoomsPage            # 🗺️ จองห้องอ่านหนังสือ/ประชุม (ตารางสล็อตเวลา)
 │           ├── ReaderPage           # PDF Reader (Canvas + Watermark + Highlights)
 │           ├── EpubReaderPage       # EPUB Reader
 │           ├── AudioPlayerPage      # Audiobook Player
-│           ├── AdminDashboard       # สถิติ + กราฟ
-│           ├── ManageBooksPage      # CRUD + อัปโหลดสื่อ + เพิ่มเล่ม
-│           ├── LoansDeskPage        # เคาน์เตอร์ยืม-คืน + เก็บค่าปรับ
-│           ├── MembersPage          # จัดการสมาชิก
-│           ├── SettingsPage         # ตั้งค่าระบบ/กติกา
-│           └── ProfilePage          # โปรไฟล์ของฉัน + ภาพโปรไฟล์
+│           ├── AdminDashboardPage   # สถิติ + กราฟ + export CSV/PDF
+│           ├── ManageBooksPage      # CRUD + ISBN import + AI คำอธิบาย + ฉลากบาร์โค้ด + สาขา
+│           ├── LoansDeskPage        # เคาน์เตอร์ยืม-คืน (สแกนหลายเล่ม) + PromptPay QR
+│           ├── MembersPage          # จัดการสมาชิก + export
+│           ├── BranchesPage         # 🏛️ สาขาห้องสมุด + โอนย้ายเล่ม (staff)
+│           ├── PrintPage            # หน้าพิมพ์ PDF / ฉลากบาร์โค้ด (staff)
+│           ├── SettingsPage         # ตั้งค่าระบบ/กติกา/พร้อมเพย์/AI
+│           └── ProfilePage          # โปรไฟล์ + 🎯 Reading Challenge + ตราประทับ
 ├── desktop/                   # แอป Windows (Electron) — npm run installer
 │   ├── package.json
 │   ├── electron-builder.yml   # ตั้งค่า NSIS installer
@@ -220,6 +264,14 @@ comprehensive-library/
 | `reading_sessions` | เวลาอ่านสะสมรายครั้ง (ใช้ทำ Analytics)                                                          |
 | `highlights`       | ไฮไลต์/โน้ตต่อหน้า (Text, Note, Color, Page)                                                    |
 | `audit_logs`       | Log การทำงานของเจ้าหน้าที่และระบบ                                                               |
+| `book_reviews`     | รีวิว/คะแนน 1-5 ต่อผู้ใช้ต่อหนังสือ (1 review/user)                                              |
+| `favorites`        | รายการโปรด (wishlist) ต่อผู้ใช้                                                                  |
+| `notifications`    | การแจ้งเตือน (type, title dedup key, data JSON, อ่านแล้วเมื่อไร)                                  |
+| `user_challenges`  | เป้าหมาย Reading Challenge ต่อผู้ใช้ต่อปี                                                        |
+| `branches`         | สาขาห้องสมุด                                                                                    |
+| `item_transfers`   | ประวัติโอนย้ายเล่มระหว่างสาขา                                                                    |
+| `rooms`            | ห้องอ่านหนังสือ/ประชุม (ชื่อ, ความจุ, เปิดใช้งาน)                                                 |
+| `room_bookings`    | การจองห้อง (วันที่, เวลาเริ่ม-จบ, วัตถุประสงค์, สถานะ)                                            |
 
 
 
@@ -243,7 +295,18 @@ comprehensive-library/
 | Users        | `GET /api/users`, `PUT /api/users/:id`                                                                                                                | Librarian+ / Admin  |
 | Upload       | `POST /api/upload/cover`, `POST /api/upload/media?bookId=&format=`                                                                                    | Librarian+          |
 | Avatar       | `POST /api/upload/avatar`, `DELETE /api/upload/avatar` (ภาพโปรไฟล์ส่วนตัว, บริการที่ `/avatars/`)                                                     | JWT (ตัวเอง)        |
-| Settings     | `GET /api/settings` (อ่านได้ทุกคนที่ล็อกอิน — ใช้ในหน้าสมัครสมาชิก), `PUT /api/settings` (แก้ไขกติกายืม/ค่าปรับ/ระบบ)                                  | Librarian+          |
+| Settings     | `GET /api/settings` (อ่านได้ทุกคนที่ล็อกอิน — ใช้ในหน้าสมัครสมาชิก), `PUT /api/settings` (แก้ไขกติกายืม/ค่าปรับ/พร้อมเพย์/AI ระบบ) | Librarian+ |
+| Reviews      | `GET/POST /api/books/:id/reviews`, `DELETE /api/books/:id/reviews/:reviewId` (ต้องยืมก่อนรีวิว) | JWT |
+| Favorites    | `GET /api/favorites`, `POST/DELETE /api/favorites/:bookId`                                       | JWT |
+| Notifications| `GET /api/notifications`, `GET /api/notifications/unread-count`, `POST /api/notifications/read-all`, `POST /api/notifications/:id/read` | JWT |
+| Challenges   | `GET /api/challenges/me`, `PUT /api/challenges/me` (ตั้งเป้า)                                     | JWT |
+| Recommendations | `GET /api/recommendations`, `GET /api/books/:id/related`                                      | JWT |
+| AI           | `POST /api/ai/search` (ค้นภาษาธรรมชาติ + fallback), `POST /api/ai/describe` (บรรณารักษ์)          | JWT / Librarian+ |
+| ISBN Import  | `GET /api/books/lookup-isbn/:isbn`, `POST /api/books/import-cover`                               | Librarian+ |
+| Loans (batch)| `POST /api/loans/batch` — ยืมหลายเล่มในคำขอเดียว                                                 | JWT |
+| Export       | `GET /api/export/:what` — books / members / loans / overdue (CSV, UTF-8 BOM)                     | Librarian+ |
+| Branches     | `GET /api/branches`, `POST/PUT/DELETE /api/branches/:id`, `GET/POST /api/branches/transfers`     | JWT / Librarian+ |
+| Rooms        | `GET /api/rooms`, `POST/PUT/DELETE /api/rooms/:id`, `GET/POST /api/rooms/:id/bookings`, `DELETE /api/rooms/bookings/:id`, `GET /api/rooms/mine/all` | JWT / Librarian+ |
 
 > รายละเอียด request/response อยู่ในโค้ดแต่ละไฟล์ใน 
 >
@@ -294,7 +357,7 @@ UPLOAD_DIR=./uploads
 # SERVE_DIST=../frontend/dist   # production: เสิร์ฟ frontend จากไฟล์ build (แอป desktop ตั้งให้เอง)
 ```
 
-> 💡 กติกาการยืม / โควตาสื่อดิจิทัล / ชั่วโมงถือจอง ไม่ใช่ env vars — อยู่ในตาราง `settings` แก้ได้จากหน้า **ตั้งค่า** (Librarian+) หรือ `PUT /api/settings`
+> 💡 กติกาการยืม / โควตาสื่อดิจิทัล / ชั่วโมงถือจอง / เลขพร้อมเพย์ / AI (เปิดใช้, Base URL, Model, API Key) ไม่ใช่ env vars — อยู่ในตาราง `settings` แก้ได้จากหน้า **ตั้งค่า** (Librarian+) หรือ `PUT /api/settings`
 
 ### 4. Run Application
 
@@ -353,7 +416,7 @@ npm install --prefix desktop
 npm run installer
 ```
 
-ไฟล์ที่ได้: **`desktop/release/Comprehensive Library Setup 1.0.0.exe`**
+ไฟล์ที่ได้: **`desktop/release/Comprehensive Library Setup 1.1.0.exe`** (ชื่อไฟล์ตามเวอร์ชันใน `desktop/package.json`)
 
 > ต้อง build บน Windows เท่านั้น (electron-builder สร้าง NSIS target ของ Windows จากเครื่อง Windows)
 
@@ -444,7 +507,7 @@ npm run apk
 
 * [ ] ย้ายไป PostgreSQL + Redis + S3/MinIO เมื่อขึ้น Production
 
-* [ ] รายงานส่งออก CSV/PDF
+* [ ] Bulk import หนังสือจากไฟล์ CSV
 
 
 

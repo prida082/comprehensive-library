@@ -16,6 +16,14 @@ export default function CatalogPage() {
   const debounceRef = useRef(null);
   const [query, setQuery] = useState('');
 
+  // AI search
+  const [aiQuery, setAiQuery] = useState('');
+  const [aiSearching, setAiSearching] = useState(false);
+  const [aiResults, setAiResults] = useState(null); // { items, ai_used }
+
+  // recommendations
+  const [recs, setRecs] = useState(null);
+
   // debounce search input
   useEffect(() => {
     clearTimeout(debounceRef.current);
@@ -28,6 +36,7 @@ export default function CatalogPage() {
 
   useEffect(() => {
     api('/books/categories').then((d) => setCategories(d.categories)).catch(() => {});
+    api('/recommendations').then((d) => setRecs(d)).catch(() => setRecs({ items: [], based_on: { categories: [] } }));
   }, []);
 
   useEffect(() => {
@@ -48,8 +57,75 @@ export default function CatalogPage() {
     };
   }, [query, category, page]);
 
+  const runAiSearch = async () => {
+    const q = aiQuery.trim();
+    if (!q || aiSearching) return;
+    setAiSearching(true);
+    try {
+      const d = await api('/ai/search', { method: 'POST', json: { query: q } });
+      setAiResults(d);
+    } catch (e) {
+      setAiResults({ items: [], ai_used: false, error: e.message });
+    } finally {
+      setAiSearching(false);
+    }
+  };
+
   return (
     <div>
+      {/* ---------- AI search ---------- */}
+      <div className="card mb-6 p-4">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            className="input flex-1"
+            placeholder={t('ai.searchPh')}
+            value={aiQuery}
+            onChange={(e) => setAiQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && runAiSearch()}
+          />
+          <button className="btn-primary sm:w-32" disabled={aiSearching || !aiQuery.trim()} onClick={runAiSearch}>
+            {aiSearching ? t('ai.searching') : t('ai.searchBtn')}
+          </button>
+        </div>
+        {aiResults && (
+          <div className="mt-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-semibold">{t('ai.results', { n: aiResults.items.length })}</h2>
+              <div className="flex items-center gap-2">
+                {!aiResults.ai_used && <span className="badge bg-slate-100 text-slate-500 dark:bg-slate-800">{t('ai.offHint')}</span>}
+                <button onClick={() => setAiResults(null)} className="text-xs text-slate-400 hover:text-slate-600">✕</button>
+              </div>
+            </div>
+            {aiResults.items.length === 0 ? (
+              <EmptyState icon="🔍" title={t('cat.none')} hint={t('cat.noneHint')} />
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                {aiResults.items.map((b) => (
+                  <BookCard key={b.id} book={b} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ---------- recommendations ---------- */}
+      {recs && recs.items.length > 0 && (
+        <div className="mb-8">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="font-semibold">{t('rc.section')}</h2>
+            <span className="text-xs text-slate-400">
+              {recs.based_on?.categories?.length ? t('rc.basedOn') : t('rc.popular')}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            {recs.items.slice(0, 6).map((b) => (
+              <BookCard key={b.id} book={b} />
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t('cat.title')}</h1>

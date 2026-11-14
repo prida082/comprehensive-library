@@ -15,6 +15,9 @@ import LoansDeskPage from './pages/LoansDeskPage.jsx';
 import MembersPage from './pages/MembersPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import RoomsPage from './pages/RoomsPage.jsx';
+import BranchesPage from './pages/BranchesPage.jsx';
+import PrintPage from './pages/PrintPage.jsx';
 import { Spinner } from './components/ui.jsx';
 
 function RequireAuth({ children }) {
@@ -55,12 +58,15 @@ export default function App() {
         <Route path="/listen/:fileId" element={<AudioPlayerPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/rooms" element={<RoomsPage />} />
 
         <Route element={<RequireStaff><Outlet /></RequireStaff>}>
           <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="/manage" element={<ManageBooksPage />} />
           <Route path="/desk" element={<LoansDeskPage />} />
           <Route path="/members" element={<MembersPage />} />
+          <Route path="/branches" element={<BranchesPage />} />
+          <Route path="/print/:what" element={<PrintPage />} />
         </Route>
       </Route>
 

@@ -209,6 +209,59 @@ export default function SettingsPage() {
             </section>
 
             <section className="card mb-6 p-5">
+              <h2 className="mb-4 font-semibold">{t('se.payment')}</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label">{t('se.promptpayId')}</label>
+                  <input className="input font-mono" placeholder="0812345678" value={sys.promptpay_id || ''}
+                    onChange={(e) => setSys((s) => ({ ...s, promptpay_id: e.target.value }))} />
+                </div>
+                <div>
+                  <label className="label">{t('se.promptpayName')}</label>
+                  <input className="input" value={sys.promptpay_name || ''}
+                    onChange={(e) => setSys((s) => ({ ...s, promptpay_name: e.target.value }))} />
+                </div>
+              </div>
+              <div className="mt-2 flex justify-end">
+                <button className="btn-primary" disabled={savingSys} onClick={saveSystem}>{t('c.save')}</button>
+              </div>
+            </section>
+
+            <section className="card mb-6 p-5">
+              <h2 className="mb-1 font-semibold">{t('se.aiSection')}</h2>
+              <p className="mb-4 text-xs text-slate-400">{t('se.aiHint')}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label">{t('se.aiEnabled')}</label>
+                  <div className="flex gap-2">
+                    {[['1', 'ON'], ['0', 'OFF']].map(([v, label]) => (
+                      <button key={v} onClick={() => setSys((s) => ({ ...s, ai_enabled: v }))}
+                        className={`btn flex-1 ${String(sys.ai_enabled) === v ? 'bg-blue-700 text-white' : 'btn-secondary'}`}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="label">{t('se.aiModel')}</label>
+                  <input className="input" value={sys.ai_model || ''} onChange={(e) => setSys((s) => ({ ...s, ai_model: e.target.value }))} />
+                </div>
+                <div>
+                  <label className="label">{t('se.aiBaseUrl')}</label>
+                  <input className="input" value={sys.ai_base_url || ''} onChange={(e) => setSys((s) => ({ ...s, ai_base_url: e.target.value }))} />
+                </div>
+                <div>
+                  <label className="label">{t('se.aiKey')}</label>
+                  <input className="input" type="password" placeholder={sys.ai_api_key_set ? t('se.aiKeySet') : 'sk-...'}
+                    onChange={(e) => setSys((s) => ({ ...s, ai_api_key: e.target.value }))} />
+                </div>
+              </div>
+              <div className="mt-2 flex justify-end">
+                <button className="btn-primary" disabled={savingSys} onClick={saveSystem}>{t('c.save')}</button>
+              </div>
+            </section>
+
+            <section className="card mb-6 p-5">
               <h2 className="mb-4 font-semibold">{t('se.rules')}</h2>
               <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full min-w-[640px]">

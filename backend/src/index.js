@@ -15,6 +15,15 @@ import reportRoutes from './routes/reports.js';
 import userRoutes from './routes/users.js';
 import uploadRoutes from './routes/upload.js';
 import settingsRoutes from './routes/settings.js';
+import reviewRoutes from './routes/reviews.js';
+import favoriteRoutes from './routes/favorites.js';
+import notificationRoutes from './routes/notifications.js';
+import challengeRoutes from './routes/challenges.js';
+import recommendationRoutes from './routes/recommendations.js';
+import branchRoutes from './routes/branches.js';
+import roomRoutes from './routes/rooms.js';
+import aiRoutes from './routes/ai.js';
+import exportRoutes from './routes/export.js';
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '5000');
@@ -54,6 +63,15 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api', reviewRoutes);
+app.use('/api/favorites', favoriteRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/challenges', challengeRoutes);
+app.use('/api/recommendations', recommendationRoutes);
+app.use('/api/branches', branchRoutes);
+app.use('/api/rooms', roomRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/export', exportRoutes);
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'ไม่พบ endpoint นี้' }));
 

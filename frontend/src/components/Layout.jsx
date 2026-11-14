@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useSettings } from '../context/AppSettings.jsx';
 import { avatarUrl } from '../api.js';
 import { StatusBadge } from './ui.jsx';
+import NotificationBell from './NotificationBell.jsx';
 
 function UserAvatar({ user, size = 'h-9 w-9 text-sm' }) {
   if (user?.avatar_path) {
@@ -27,12 +28,14 @@ export default function Layout() {
   const memberLinks = [
     { to: '/', label: t('nav.catalog'), end: true },
     { to: '/shelf', label: t('nav.shelf') },
+    { to: '/rooms', label: t('nav.rooms') },
   ];
   const staffLinks = [
     { to: '/admin', label: t('nav.dashboard') },
     { to: '/manage', label: t('nav.manage') },
     { to: '/desk', label: t('nav.desk') },
     { to: '/members', label: t('nav.members') },
+    { to: '/branches', label: t('nav.branches') },
   ];
   const settingsLink = { to: '/settings', label: t('nav.settings') };
 
@@ -43,6 +46,7 @@ export default function Layout() {
   // Mobile hamburger menu state
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const menuPanelRef = useRef(null);
 
   // Close popovers on route change
   useEffect(() => {
@@ -50,12 +54,18 @@ export default function Layout() {
     setMenuOpen(false);
   }, [location.pathname]);
 
-  // Click-outside to close both popovers
+  // Click-outside to close both popovers.
+  // NOTE: the mobile slide-down panel lives outside menuRef, so it has its own
+  // ref — otherwise a fast touch closes the menu on mousedown and the link
+  // unmounts before its click ever fires.
   useEffect(() => {
     if (!staffOpen && !menuOpen) return;
     const onDown = (e) => {
       if (staffOpen && staffRef.current && !staffRef.current.contains(e.target)) setStaffOpen(false);
-      if (menuOpen && menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+      if (
+        menuOpen && menuRef.current && !menuRef.current.contains(e.target) &&
+        !(menuPanelRef.current && menuPanelRef.current.contains(e.target))
+      ) setMenuOpen(false);
     };
     const onKey = (e) => e.key === 'Escape' && (setStaffOpen(false), setMenuOpen(false));
     window.addEventListener('mousedown', onDown);
@@ -143,8 +153,9 @@ export default function Layout() {
             </NavLink>
           </nav>
 
-          {/* ---- Right side: theme / lang / user (desktop) ---- */}
+          {/* ---- Right side: notifications / theme / lang / user (desktop) ---- */}
           <div className="ml-auto hidden items-center gap-2 md:flex">
+            <NotificationBell />
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               title={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')}
@@ -179,6 +190,7 @@ export default function Layout() {
 
           {/* ---- Mobile compact controls + hamburger ---- */}
           <div className="ml-auto flex items-center gap-1 md:hidden" ref={menuRef}>
+            <NotificationBell />
             <button
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               title={theme === 'dark' ? t('nav.themeLight') : t('nav.themeDark')}
@@ -210,10 +222,10 @@ export default function Layout() {
 
         {/* ---- Mobile slide-down menu panel ---- */}
         {menuOpen && (
-          <div className="border-t border-slate-100 bg-white px-4 py-3 md:hidden dark:border-slate-800 dark:bg-slate-900">
+          <div ref={menuPanelRef} className="border-t border-slate-100 bg-white px-4 py-3 md:hidden dark:border-slate-800 dark:bg-slate-900">
             <nav className="flex flex-col gap-1">
               {memberLinks.map((l) => (
-                <NavLink key={l.to} to={l.to} end={l.end} className={mobileLinkClass}>
+                <NavLink key={l.to} to={l.to} end={l.end} onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
                   {l.label}
                 </NavLink>
               ))}
@@ -224,17 +236,17 @@ export default function Layout() {
                     {t('nav.staffSection')}
                   </div>
                   {staffLinks.map((l) => (
-                    <NavLink key={l.to} to={l.to} className={mobileLinkClass}>
+                    <NavLink key={l.to} to={l.to} onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
                       {l.label}
                     </NavLink>
                   ))}
                 </div>
               )}
 
-              <NavLink to={settingsLink.to} className={mobileLinkClass}>
+              <NavLink to={settingsLink.to} onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
                 {settingsLink.label}
               </NavLink>
-              <NavLink to="/profile" className={mobileLinkClass}>
+              <NavLink to="/profile" onClick={() => setMenuOpen(false)} className={mobileLinkClass}>
                 {t('pf.nav')}
               </NavLink>
             </nav>

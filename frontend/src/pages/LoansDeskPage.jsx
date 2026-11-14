@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { api, fmtDate } from '../api.js';
 import { useSettings } from '../context/AppSettings.jsx';
 import { Cover, dueInfo, EmptyState, Modal, Spinner, StatusBadge, useToast } from '../components/ui.jsx';
+import { promptPayPayload } from '../lib/promptpay.js';
 
 export default function LoansDeskPage() {
   const { t } = useSettings();
@@ -10,12 +12,14 @@ export default function LoansDeskPage() {
   const [overdue, setOverdue] = useState([]);
   const [unpaidFines, setUnpaidFines] = useState([]);
   const [barcode, setBarcode] = useState('');
-  const [itemScan, setItemScan] = useState(null); // { item, activeLoan }
+  const [scanned, setScanned] = useState([]); // [{ id, item }]
   const [memberName, setMemberName] = useState('');
   const [member, setMember] = useState(null);
+  const [sessionCount, setSessionCount] = useState(0);
   const [payLoan, setPayLoan] = useState(null);
   const [payAmount, setPayAmount] = useState('');
   const [payMethod, setPayMethod] = useState('cash');
+  const [settings, setSettings] = useState(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -31,15 +35,29 @@ export default function LoansDeskPage() {
 
   useEffect(() => {
     load().catch((e) => toast(e.message, 'error'));
+    api('/settings').then((d) => setSettings(d.settings)).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const scanItem = async () => {
-    if (!barcode.trim()) return;
-    setItemScan(null);
+    const bc = barcode.trim();
+    if (!bc) return;
+    setBarcode('');
+    if (scanned.some((s) => s.item.barcode === bc.toUpperCase())) {
+      toast(t('dk.dupScan'), 'error');
+      return;
+    }
     try {
-      const d = await api(`/items/by-barcode/${encodeURIComponent(barcode.trim())}`);
-      setItemScan(d);
+      const d = await api(`/items/by-barcode/${encodeURIComponent(bc)}`);
+      if (d.activeLoan) {
+        toast(`${d.item.title} — ${t('dk.heldBy')}: ${d.activeLoan.full_name}`, 'error');
+        return;
+      }
+      if (d.item.status !== 'available') {
+        toast(`${d.item.title} — ${t(`st.${d.item.status}`)}`, 'error');
+        return;
+      }
+      setScanned((list) => [...list, d]);
     } catch (e) {
       toast(e.message, 'error');
     }
@@ -61,14 +79,19 @@ export default function LoansDeskPage() {
     }
   };
 
-  const checkout = async () => {
-    if (!itemScan || !member) return;
+  const checkoutAll = async () => {
+    if (!member || scanned.length === 0) return;
     setBusy(true);
     try {
-      const { loan } = await api('/loans', { method: 'POST', json: { itemId: itemScan.item.id, userId: member.id } });
-      toast(t('dk.checkedOut', { n: member.full_name, t: itemScan.item.title, d: fmtDate(loan.due_date + 'T00:00:00') }), 'success');
-      setItemScan(null);
-      setBarcode('');
+      const d = await api('/loans/batch', { method: 'POST', json: { items: scanned.map((s) => s.item.id), userId: member.id } });
+      const ok = d.results.filter((r) => r.ok);
+      const failed = d.results.filter((r) => !r.ok);
+      if (ok.length) {
+        toast(`${t('dk.checkedSummary', { n: ok.length })} — ${t('dk.due')} ${fmtDate(ok[0].loan.due_date + 'T00:00:00')}`, 'success');
+        setSessionCount((c) => c + ok.length);
+      }
+      failed.forEach((r) => toast(r.error, 'error'));
+      setScanned([]);
       load();
     } catch (e) {
       toast(e.message, 'error');
@@ -107,13 +130,18 @@ export default function LoansDeskPage() {
   const payFine = async () => {
     try {
       await api(`/loans/${payLoan.id}/pay`, { method: 'POST', json: { amount: Number(payAmount), method: payMethod } });
-      toast(t('dk.paidOk', { a: payAmount, m: t(`dk.${payMethod}`) }), 'success');
+      toast(t('dk.paidOk', { a: payAmount, m: payMethod === 'qr' ? t('dk.promptpay') : t(`dk.${payMethod}`) }), 'success');
       setPayLoan(null);
       load();
     } catch (e) {
       toast(e.message, 'error');
     }
   };
+
+  // PromptPay QR payload for the current fine
+  const ppPayload = payMethod === 'qr' && settings?.promptpay_id
+    ? promptPayPayload(settings.promptpay_id, Number(payAmount) || 0)
+    : null;
 
   return (
     <div>
@@ -130,25 +158,35 @@ export default function LoansDeskPage() {
                 className="input font-mono"
                 placeholder={t('dk.barcodePh')}
                 value={barcode}
+                autoFocus
                 onChange={(e) => setBarcode(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && scanItem()}
               />
               <button className="btn-secondary" onClick={scanItem}>{t('dk.find')}</button>
             </div>
-            {itemScan && (
-              <div className="mt-3 flex items-center gap-3 rounded-lg bg-white p-3 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
-                <Cover path={itemScan.item.cover_path} title={itemScan.item.title} className="h-14 w-10" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold">{itemScan.item.title}</div>
-                  <div className="font-mono text-xs text-slate-400">{itemScan.item.barcode} · {itemScan.item.location}</div>
-                </div>
-                <StatusBadge value={itemScan.item.status} />
-                {itemScan.activeLoan && (
-                  <div className="text-right text-xs text-amber-600">
-                    {t('dk.heldBy')}<br />{itemScan.activeLoan.full_name}
-                  </div>
-                )}
-              </div>
+
+            {/* scanned list */}
+            {scanned.length > 0 && (
+              <ul className="mt-3 space-y-2">
+                {scanned.map((s) => (
+                  <li key={s.item.id} className="flex items-center gap-3 rounded-lg bg-white p-2.5 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+                    <Cover path={s.item.cover_path} title={s.item.title} className="h-12 w-8" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-semibold">{s.item.title}</div>
+                      <div className="font-mono text-xs text-slate-400">{s.item.barcode}</div>
+                    </div>
+                    <button
+                      className="text-xs text-red-400 hover:text-red-600"
+                      onClick={() => setScanned((list) => list.filter((x) => x.item.id !== s.item.id))}
+                    >
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {sessionCount > 0 && scanned.length === 0 && (
+              <p className="mt-3 text-xs text-emerald-600">{t('dk.batchNote')} · {t('dk.checkedSummary', { n: sessionCount })}</p>
             )}
           </div>
 
@@ -181,13 +219,14 @@ export default function LoansDeskPage() {
           </div>
         </div>
 
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex items-center justify-between">
+          <p className="text-xs text-slate-400">{t('dk.batchNote')}</p>
           <button
             className="btn-primary"
-            disabled={busy || !itemScan || !member || itemScan.item.status !== 'available' || itemScan.activeLoan}
-            onClick={checkout}
+            disabled={busy || !member || scanned.length === 0}
+            onClick={checkoutAll}
           >
-            {t('dk.out')}
+            {t('dk.out')} ({scanned.length})
           </button>
         </div>
       </div>
@@ -325,10 +364,29 @@ export default function LoansDeskPage() {
             <select className="input" value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
               <option value="cash">{t('dk.cash')}</option>
               <option value="transfer">{t('dk.transfer')}</option>
-              <option value="qr">{t('dk.qr')}</option>
+              <option value="qr">{t('dk.promptpay')}</option>
             </select>
           </div>
         </div>
+
+        {payMethod === 'qr' && (
+          <div className="mt-4 rounded-xl bg-slate-50 p-4 text-center dark:bg-slate-800/60">
+            {ppPayload ? (
+              <>
+                <div className="mx-auto w-fit rounded-lg bg-white p-3">
+                  <QRCodeSVG value={ppPayload} size={180} level="M" />
+                </div>
+                <p className="mt-3 text-sm font-semibold">{t('dk.scanHint', { a: Number(payAmount || 0).toFixed(2) })}</p>
+                {settings?.promptpay_name && (
+                  <p className="text-xs text-slate-400">{t('dk.payee', { n: settings.promptpay_name })}</p>
+                )}
+              </>
+            ) : (
+              <p className="py-4 text-sm text-amber-600">{t('dk.noPromptpay')}</p>
+            )}
+          </div>
+        )}
+
         <div className="mt-4 flex justify-end gap-2">
           <button className="btn-secondary" onClick={() => setPayLoan(null)}>{t('c.cancel')}</button>
           <button className="btn-primary" onClick={payFine}>{t('dk.confirmPay')}</button>

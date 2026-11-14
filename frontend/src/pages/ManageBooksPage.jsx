@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, coverUrl } from '../api.js';
+import { useNavigate } from 'react-router-dom';
+import { api, apiDownload, coverUrl } from '../api.js';
 import { useSettings } from '../context/AppSettings.jsx';
 import { Cover, EmptyState, Modal, Spinner, StatusBadge, useToast } from '../components/ui.jsx';
 
@@ -11,6 +12,7 @@ const EMPTY_FORM = {
 export default function ManageBooksPage() {
   const { t } = useSettings();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [books, setBooks] = useState(null);
   const [search, setSearch] = useState('');
   const [formOpen, setFormOpen] = useState(false);
@@ -19,6 +21,9 @@ export default function ManageBooksPage() {
   const [detail, setDetail] = useState(null); // expanded book (copies & media)
   const [detailData, setDetailData] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [branches, setBranches] = useState([]);
+  const [lookingUp, setLookingUp] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
 
   const loadBooks = useCallback(async () => {
     const params = new URLSearchParams({ limit: '48' });
@@ -32,6 +37,64 @@ export default function ManageBooksPage() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadBooks]);
+
+  useEffect(() => {
+    api('/branches').then((d) => setBranches(d.items)).catch(() => {});
+  }, []);
+
+  const lookupIsbn = async () => {
+    const isbn = String(form.isbn || '').replace(/[^0-9Xx]/g, '');
+    if (isbn.length < 10) return toast(t('mg.lookupNone'), 'error');
+    setLookingUp(true);
+    try {
+      const d = await api(`/books/lookup-isbn/${encodeURIComponent(isbn)}`);
+      setForm((f) => ({
+        ...f,
+        title: d.title || f.title,
+        author: d.author || f.author,
+        publisher: d.publisher || f.publisher,
+        pubYear: d.pubYear || f.pubYear,
+        category: d.categories?.[0] || f.category,
+        description: d.description || f.description,
+      }));
+      if (d.coverUrl) {
+        try {
+          const c = await api('/books/import-cover', { method: 'POST', json: { url: d.coverUrl } });
+          setForm((f) => ({ ...f, coverPath: c.path }));
+          toast(t('mg.coverDownloaded'), 'success');
+        } catch {
+          /* cover is optional */
+        }
+      }
+      toast(t('mg.lookupDone'), 'success');
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      setLookingUp(false);
+    }
+  };
+
+  const aiDescribe = async () => {
+    setAiBusy(true);
+    try {
+      const d = await api('/ai/describe', { method: 'POST', json: { title: form.title, author: form.author, category: form.category } });
+      setForm((f) => ({ ...f, description: d.description }));
+      toast(t('mg.aiDescribed'), 'success');
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const exportCsv = async (what) => {
+    try {
+      await apiDownload(`/export/${what}`, `${what}-${new Date().toISOString().slice(0, 10)}.csv`);
+      toast(t('ex.downloaded'), 'success');
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  };
 
   const openDetail = async (book) => {
     setDetail(book);
@@ -163,8 +226,10 @@ export default function ManageBooksPage() {
           <h1 className="text-2xl font-bold">{t('mg.title')}</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('mg.subtitle')}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input className="input w-64" placeholder={t('mg.searchPh')} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <button className="btn-secondary" onClick={() => exportCsv('books')}>{t('ex.csv')}</button>
+          <button className="btn-secondary" onClick={() => navigate('/print/books')}>{t('ex.pdf')}</button>
           <button className="btn-primary" onClick={() => openEdit(null)}>{t('mg.add')}</button>
         </div>
       </div>
@@ -230,7 +295,17 @@ export default function ManageBooksPage() {
           </div>
           <div>
             <label className="label">{t('mg.isbnF')}</label>
-            <input className="input" value={form.isbn} onChange={set('isbn')} />
+            <div className="flex gap-2">
+              <input className="input" placeholder={t('mg.isbnPh')} value={form.isbn} onChange={set('isbn')} />
+              <button
+                className="btn-secondary shrink-0"
+                disabled={lookingUp || !form.isbn.trim()}
+                onClick={lookupIsbn}
+                title={t('mg.lookup')}
+              >
+                {lookingUp ? t('mg.lookuping') : t('mg.lookup')}
+              </button>
+            </div>
           </div>
           <div>
             <label className="label">{t('mg.publisherF')}</label>
@@ -260,7 +335,17 @@ export default function ManageBooksPage() {
             {form.coverPath && <img src={coverUrl(form.coverPath)} alt="cover" className="mt-2 h-20 rounded" />}
           </div>
           <div className="sm:col-span-2">
-            <label className="label">{t('mg.descF')}</label>
+            <div className="flex items-center justify-between">
+              <label className="label">{t('mg.descF')}</label>
+              <button
+                className="btn-secondary btn-sm mb-1"
+                disabled={aiBusy || !form.title.trim()}
+                onClick={aiDescribe}
+                title={t('mg.aiDescribe')}
+              >
+                {aiBusy ? t('mg.aiDescribing') : t('mg.aiDescribe')}
+              </button>
+            </div>
             <textarea className="input" rows={3} value={form.description} onChange={set('description')} />
           </div>
         </div>
@@ -282,14 +367,22 @@ export default function ManageBooksPage() {
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="font-semibold">{t('mg.copiesN', { n: detailData.items.length })}</h3>
                 <div className="flex gap-2">
+                  <button
+                    className="btn-secondary btn-sm"
+                    disabled={detailData.items.length === 0}
+                    onClick={() => window.open(`/print/labels?bookId=${detail.id}`, '_blank')}
+                  >
+                    {t('ex.labels')}
+                  </button>
                   <button className="btn-secondary btn-sm" onClick={() => addCopies(1)}>{t('mg.add1')}</button>
                   <button className="btn-secondary btn-sm" onClick={() => addCopies(3)}>{t('mg.add3')}</button>
                 </div>
               </div>
-              <div className="overflow-x-auto"><table className="w-full min-w-[640px] rounded-lg border border-slate-100 dark:border-slate-800">
+              <div className="overflow-x-auto"><table className="w-full min-w-[720px] rounded-lg border border-slate-100 dark:border-slate-800">
                 <thead className="bg-slate-50 dark:bg-slate-800/60">
                   <tr>
                     <th className="th">{t('mg.barcode')}</th>
+                    <th className="th">{t('br.name')}</th>
                     <th className="th">{t('mg.shelf')}</th>
                     <th className="th">{t('mg.status')}</th>
                     <th className="th">{t('mg.condition')}</th>
@@ -300,6 +393,18 @@ export default function ManageBooksPage() {
                   {detailData.items.map((i) => (
                     <tr key={i.id}>
                       <td className="td font-mono text-xs">{i.barcode}</td>
+                      <td className="td">
+                        <select
+                          className="rounded border border-slate-200 px-1 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
+                          value={i.branch_id || ''}
+                          onChange={(e) => updateItem(i.id, { branchId: e.target.value ? parseInt(e.target.value) : null })}
+                        >
+                          <option value="">{t('br.main')}</option>
+                          {branches.map((b) => (
+                            <option key={b.id} value={b.id}>{b.name}</option>
+                          ))}
+                        </select>
+                      </td>
                       <td className="td">
                         <input
                           className="w-24 rounded border border-slate-200 px-1.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"

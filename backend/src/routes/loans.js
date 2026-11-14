@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { db, now, today, daysFromToday, addDays, daysBetween, hoursFromNow, getSetting, audit } from '../db.js';
+import { db, now, today, daysFromToday, addDays, daysBetween, hoursFromNow, getSetting, audit, notify } from '../db.js';
 import { authenticate, requireRole } from '../auth.js';
 
 const router = Router();
@@ -103,6 +103,53 @@ router.post('/', (req, res) => {
   res.status(201).json({ loan: withFlags(loan) });
 });
 
+// ---------- batch borrow (multiple copies in one request — desk rapid checkout) ----------
+router.post('/batch', (req, res) => {
+  const isStaff = ['librarian', 'admin'].includes(req.user.role);
+  const targetUserId = isStaff && req.body?.userId ? parseInt(req.body.userId) : req.user.id;
+
+  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(targetUserId);
+  if (!user) return res.status(404).json({ error: 'ไม่พบสมาชิกนี้' });
+  if (user.status !== 'active') return res.status(409).json({ error: 'บัญชีสมาชิกถูกระงับการใช้งาน' });
+
+  const itemIds = [...new Set((Array.isArray(req.body?.items) ? req.body.items : [])
+    .map((n) => parseInt(n)).filter(Boolean))];
+  if (itemIds.length === 0) return res.status(400).json({ error: 'กรุณาระบุรายการสำเนา (items)' });
+
+  const rule = ruleFor(user.member_type);
+  let activeCount = db.prepare("SELECT COUNT(*) AS c FROM loans WHERE user_id = ? AND status = 'active'").get(user.id).c;
+
+  const insert = db.prepare(
+    "INSERT INTO loans (item_id, user_id, borrowed_at, due_date, renew_count, status, fine_amount, fine_paid) VALUES (?, ?, ?, ?, 0, 'active', 0, 0)"
+  );
+  const results = [];
+  for (const itemId of itemIds) {
+    const item = db.prepare('SELECT * FROM book_items WHERE id = ?').get(itemId);
+    if (!item) { results.push({ itemId, ok: false, error: 'ไม่พบสำเนาหนังสือนี้' }); continue; }
+    if (item.status !== 'available') {
+      const heldForUser =
+        item.status === 'reserved' &&
+        !!db.prepare("SELECT id FROM reservations WHERE item_id = ? AND user_id = ? AND status = 'ready'")
+          .get(item.id, user.id);
+      if (!heldForUser) { results.push({ itemId, ok: false, error: 'สำเนานี้ไม่พร้อมให้ยืม (สถานะ: ' + item.status + ')' }); continue; }
+    }
+    if (activeCount >= rule.max_loans) {
+      results.push({ itemId, ok: false, error: `ยืมครบโควตาแล้ว (สูงสุด ${rule.max_loans} รายการ)` });
+      continue;
+    }
+
+    const info = insert.run(item.id, user.id, now(), daysFromToday(rule.loan_days));
+    activeCount += 1;
+    db.prepare("UPDATE book_items SET status = 'checked_out' WHERE id = ?").run(item.id);
+    const ready = db.prepare("SELECT * FROM reservations WHERE item_id = ? AND status = 'ready'").get(item.id);
+    if (ready) db.prepare("UPDATE reservations SET status = 'fulfilled' WHERE id = ?").run(ready.id);
+    audit(req.user, 'loan.borrow_batch', 'loan', info.lastInsertRowid, `${user.username} ← ${item.barcode}`);
+    results.push({ itemId, ok: true, loan: withFlags(db.prepare(`${loanSelect} WHERE l.id = ?`).get(info.lastInsertRowid)) });
+  }
+
+  res.status(201).json({ results, borrowed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length });
+});
+
 // ---------- return ----------
 router.post('/:id/return', (req, res) => {
   const loan = db.prepare('SELECT * FROM loans WHERE id = ?').get(req.params.id);
@@ -131,8 +178,18 @@ router.post('/:id/return', (req, res) => {
     db.prepare("UPDATE reservations SET status = 'ready', item_id = ?, ready_at = ?, expires_at = ? WHERE id = ?").run(
       item.id, now(), hoursFromNow(), nextWaiting.id
     );
+    const bookTitle = db.prepare('SELECT title FROM books WHERE id = ?').get(item.book_id)?.title || '';
+    notify(
+      nextWaiting.user_id, 'res_ready', `res-ready-${nextWaiting.id}`,
+      `หนังสือ "${bookTitle}" ที่คุณจองพร้อมให้รับแล้ว — รับได้ภายใน 48 ชั่วโมง`,
+      '/shelf', { title: bookTitle }
+    );
   } else {
     db.prepare("UPDATE book_items SET status = 'available' WHERE id = ?").run(item.id);
+  }
+
+  if (fine > 0) {
+    notify(loan.user_id, 'fine', `fine-${loan.id}`, `คืนเกินกำหนด ${overdueDays} วัน — ค่าปรับ ${fine} บาท กรุณาชำระที่เคาน์เตอร์`, '/shelf');
   }
 
   audit(req.user, 'loan.return', 'loan', loan.id, overdueDays > 0 ? `overdue ${overdueDays}d, fine ${fine}` : 'on time');

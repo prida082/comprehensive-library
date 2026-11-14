@@ -171,12 +171,90 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT
 );
+
+CREATE TABLE IF NOT EXISTS book_reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (book_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, book_id)
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT,
+  link TEXT,
+  data TEXT,
+  read_at TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_challenges (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  year INTEGER NOT NULL,
+  target INTEGER NOT NULL DEFAULT 12,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS branches (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  address TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS item_transfers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id INTEGER NOT NULL REFERENCES book_items(id) ON DELETE CASCADE,
+  from_branch_id INTEGER REFERENCES branches(id) ON DELETE SET NULL,
+  to_branch_id INTEGER REFERENCES branches(id) ON DELETE SET NULL,
+  transferred_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS rooms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  capacity INTEGER NOT NULL DEFAULT 4,
+  description TEXT,
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS room_bookings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  room_id INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  start_time TEXT NOT NULL,
+  end_time TEXT NOT NULL,
+  purpose TEXT,
+  status TEXT NOT NULL DEFAULT 'booked' CHECK (status IN ('booked','cancelled')),
+  created_at TEXT NOT NULL
+);
 `);
 
 // lightweight migration — CREATE TABLE IF NOT EXISTS won't add columns to an existing db
 const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
 if (!userCols.includes('avatar_path')) {
   db.exec('ALTER TABLE users ADD COLUMN avatar_path TEXT');
+}
+const itemCols = db.prepare('PRAGMA table_info(book_items)').all().map((c) => c.name);
+if (!itemCols.includes('branch_id')) {
+  db.exec('ALTER TABLE book_items ADD COLUMN branch_id INTEGER REFERENCES branches(id) ON DELETE SET NULL');
 }
 
 // ---------- date/time helpers ----------
@@ -232,4 +310,20 @@ export function audit(user, action, entity, entityId, detail) {
   db.prepare(
     'INSERT INTO audit_logs (user_id, actor_name, action, entity, entity_id, detail, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
   ).run(user?.id ?? null, user?.full_name ?? user?.username ?? 'system', action, entity, String(entityId ?? ''), detail ?? '', now());
+}
+
+// ---------- notifications ----------
+/**
+ * Inserts a notification. `title` is a stable machine key used for dedup — the
+ * client renders `nt.{type}` from i18n (params in `data` JSON) and falls back to
+ * `body` for unknown types. Passing the same (user, type, title, link) again is a no-op.
+ */
+export function notify(userId, type, title, body, link = null, data = null) {
+  const dup = db
+    .prepare('SELECT id FROM notifications WHERE user_id = ? AND type = ? AND title = ? AND link IS ?')
+    .get(userId, type, title, link);
+  if (dup) return;
+  db.prepare(
+    'INSERT INTO notifications (user_id, type, title, body, link, data, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  ).run(userId, type, title, body ?? '', link, data ? JSON.stringify(data) : null, now());
 }

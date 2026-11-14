@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, coverUrl, fmtDate } from '../api.js';
 import { useSettings } from '../context/AppSettings.jsx';
+import BookCard from '../components/BookCard.jsx';
 import { Cover, dueInfo, EmptyState, Spinner, StatusBadge, useToast } from '../components/ui.jsx';
 
 export default function MyShelfPage() {
@@ -11,6 +12,7 @@ export default function MyShelfPage() {
   const [loans, setLoans] = useState(null);
   const [reservations, setReservations] = useState(null);
   const [digital, setDigital] = useState(null);
+  const [favorites, setFavorites] = useState(null);
 
   const loadLoans = useCallback(async () => {
     setLoans(await api(`/loans?status=${tab === 'active' ? 'active' : 'returned'}`));
@@ -19,6 +21,7 @@ export default function MyShelfPage() {
   const loadOthers = useCallback(() => {
     api('/reservations').then((d) => setReservations(d.items)).catch(() => setReservations([]));
     api('/digital/loans/mine').then((d) => setDigital(d.items)).catch(() => setDigital([]));
+    api('/favorites').then((d) => setFavorites(d.items)).catch(() => setFavorites([]));
   }, []);
 
   useEffect(() => {
@@ -71,7 +74,7 @@ export default function MyShelfPage() {
     }
   };
 
-  const tabs = [[ 'active', t('sh.tabActive')], ['returned', t('sh.tabHistory')], ['reservations', t('sh.tabRes')], ['digital', t('sh.tabDigital')]];
+  const tabs = [[ 'active', t('sh.tabActive')], ['returned', t('sh.tabHistory')], ['reservations', t('sh.tabRes')], ['digital', t('sh.tabDigital')], ['favorites', t('fv.tab')]];
 
   const fmtRoute = { pdf: (id) => `/read/pdf/${id}`, epub: (id) => `/read/epub/${id}`, audio: (id) => `/listen/${id}` };
 
@@ -166,6 +169,20 @@ export default function MyShelfPage() {
                   )}
                 </div>
               </div>
+            ))}
+          </div>
+        )
+      )}
+
+      {/* favorites */}
+      {tab === 'favorites' && (
+        favorites === null ? <Spinner /> :
+        favorites.length === 0 ? (
+          <EmptyState icon="❤️" title={t('fv.empty')} hint={t('fv.hint')} />
+        ) : (
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            {favorites.map((b) => (
+              <BookCard key={b.id} book={b} onFavChange={(id, fav) => !fav && setFavorites((list) => (list || []).filter((x) => x.id !== id))} />
             ))}
           </div>
         )
