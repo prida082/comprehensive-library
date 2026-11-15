@@ -11,7 +11,9 @@
     "dev:frontend": "npm run dev --prefix frontend",
     "app": "npm run start --prefix desktop",
     "installer": "npm run build --prefix frontend && npm run dist --prefix desktop",
-    "apk": "npm run build --prefix frontend && npm run sync --prefix mobile && npm run apk --prefix mobile"
+    "apk": "npm run build --prefix frontend && npm run sync --prefix mobile && npm run apk --prefix mobile",
+    "backup": "npm run backup --prefix backend",
+    "test": "npm test --prefix backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

@@ -171,7 +171,9 @@ comprehensive-library/
 │   ├── scripts/
 │   │   ├── make-assets.mjs    # สร้างไฟล์ตัวอย่าง (PDF/EPUB/WAV/ปก)
 │   │   ├── seed-data.mjs      # ข้อมูลดิบสำหรับ seed
-│   │   └── seed.mjs           # สร้างฐานข้อมูล + ข้อมูลตัวอย่าง
+│   │   ├── seed.mjs           # สร้างฐานข้อมูล + ข้อมูลตัวอย่าง
+│   │   ├── backup.mjs         # สำรองฐานข้อมูล (VACUUM INTO snapshot + prune)
+│   │   └── test-api.mjs       # integration tests (node:test, สร้าง server ชั่วคราว)
 │   └── src/
 │       ├── index.js           # จุดเริ่มเซิร์ฟเวอร์ (+ production static/SPA fallback)
 │       ├── db.js              # เชื่อมต่อ SQLite + Schema + Migrations
@@ -481,15 +483,29 @@ npm run apk
 
 1. **Password Hashing:** bcrypt (salt ต่อผู้ใช้) — ไม่เก็บรหัสผ่านเป็นข้อความล้วน
 
-2. **JWT Session:** ทุก API ตรวจสอบ Bearer Token + บทบาท (RBAC Guard ทุกเส้น)
+2. **JWT Session:** ทุก API ตรวจสอบ Bearer Token + บทบาท (RBAC Guard ทุกเส้น) — ถ้ายังไม่ตั้ง `JWT_SECRET` เซิร์ฟเวอร์จะเตือนดัง ๆ ตอนบูต
 
-3. **Token-Gated Media Streaming:** ไฟล์ PDF/EPUB/เสียงเข้าถึงได้เฉพาะผู้มี **สิทธิ์ยืมดิจิทัลที่ยังไม่หมดอายุ** (ตรวจทุกคำขอ stream รวมถึง Range Request)
+3. **Rate Limiting:** จำกัดยิง login 10 ครั้ง/15 นาที, สมัคร 5 ครั้ง/ชม., อัปโหลด 60 ครั้ง/15 นาที ต่อ IP (ปิดได้ด้วย `RATE_LIMIT_OFF=1` สำหรับ test)
 
-4. **Watermarking:** Reader วาดลายน้ำ (อีเมลผู้ใช้ + เวลา) ทับเนื้อหาแบบ Dynamic เพื่อจับคู่ผู้รั่วไหลเมื่อแคปหน้าจอ
+4. **Token-Gated Media Streaming:** ไฟล์ PDF/EPUB/เสียงเข้าถึงได้เฉพาะผู้มี **สิทธิ์ยืมดิจิทัลที่ยังไม่หมดอายุ** (ตรวจทุกคำขอ stream รวมถึง Range Request)
 
-5. **Concurrent Digital Limit:** จำกัดจำนวนสื่อที่ยืมพร้อมกันต่อบัญชี (ค่าเริ่มต้น 3) พร้อมหมดอายุสิทธิ์อัตโนมัติ
+5. **Watermarking:** Reader วาดลายน้ำ (อีเมลผู้ใช้ + เวลา) ทับเนื้อหาแบบ Dynamic เพื่อจับคู่ผู้รั่วไหลเมื่อแคปหน้าจอ
 
-6. **Upload Guard:** จำกัดประเภทไฟล์และขนาดอัปโหลด, ชื่อไฟล์สุ่มใหม่เสมอ
+6. **Concurrent Digital Limit:** จำกัดจำนวนสื่อที่ยืมพร้อมกันต่อบัญชี (ค่าเริ่มต้น 3) พร้อมหมดอายุสิทธิ์อัตโนมัติ (มี sweep ตรวจทุก 15 นาที)
+
+7. **Upload Guard:** จำกัดประเภท/ขนาดไฟล์, ชื่อไฟล์สุ่มใหม่เสมอ, และ **ตรวจ magic bytes** ของเนื้อหาไฟล์จริง (ไฟล์แฝงปลอมชื่อ .png/.pdf ถูกปฏิเสธ)
+
+8. **DB-level guards:** unique index ป้องกันการจองห้องซ้อนเวลา + performance indexes บน query ยอดฮิต
+
+## 🧰 Maintenance (สำรองข้อมูลและทดสอบ)
+
+```
+npm run backup        # snapshot ฐานข้อมูล → backend/backups/ (เก็บ 14 รุ่นล่าสุด, ใช้ได้แม้ server กำลังรัน)
+npm run backup -- --with-uploads   # สำรองรวมโฟลเดอร์สื่อ uploads/ ด้วย
+npm test              # integration test 15 ชุด — boot server ชั่วคราว + seed ใหม่ + ยิง API จริง
+```
+
+> สำรองขั้นต่ำที่ควรทำ: `npm run backup` เป็นงวด ๆ (หรือตั้ง Task Scheduler) + สำรองโฟลเดอร์ `backend/uploads/`
 
 ## 🗺️ Roadmap
 

@@ -19,6 +19,45 @@ function makeStorage(dir) {
   });
 }
 
+// ---------- magic-byte verification ----------
+// multer's fileFilter only sees the filename — a renamed .exe can claim to be
+// .pdf. After the upload lands on disk we sniff the leading bytes and reject
+// anything whose signature doesn't match the claimed family.
+const SIGNATURES = {
+  png:  (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
+  jpg:  (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  gif:  (b) => b.subarray(0, 3).toString('ascii') === 'GIF',
+  webp: (b) => b.subarray(0, 4).toString('ascii') === 'RIFF' && b.subarray(8, 12).toString('ascii') === 'WEBP',
+  pdf:  (b) => b.subarray(0, 5).toString('ascii') === '%PDF-',
+  epub: (b) => b[0] === 0x50 && b[1] === 0x4b, // zip container
+  mp3:  (b) => b.subarray(0, 3).toString('ascii') === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0),
+  wav:  (b) => b.subarray(0, 4).toString('ascii') === 'RIFF' && b.subarray(8, 12).toString('ascii') === 'WAVE',
+  m4a:  (b) => b.subarray(4, 8).toString('ascii') === 'ftyp',
+  ogg:  (b) => b.subarray(0, 4).toString('ascii') === 'OggS',
+};
+
+function fileHasValidSignature(absPath, kinds) {
+  try {
+    const fd = fs.openSync(absPath, 'r');
+    const buf = Buffer.alloc(16);
+    const read = fs.readSync(fd, buf, 0, 16, 0);
+    fs.closeSync(fd);
+    return read >= 4 && kinds.some((k) => SIGNATURES[k]?.(buf));
+  } catch {
+    return false;
+  }
+}
+
+function rejectInvalidFile(req, res, kinds, message) {
+  if (!req.file) return false;
+  if (fileHasValidSignature(req.file.path, kinds)) return false;
+  fs.unlink(req.file.path, () => {});
+  res.status(400).json({ error: message });
+  return true;
+}
+
+const IMAGE_KINDS = ['png', 'jpg', 'webp', 'gif'];
+
 // ---------- cover images (raster only — SVG uploads are rejected for safety) ----------
 const coverUpload = multer({
   storage: makeStorage(COVERS_DIR),
@@ -34,6 +73,7 @@ router.post('/cover', requireRole('librarian', 'admin'), (req, res) => {
   coverUpload.single('file')(req, res, (err) => {
     if (err) return res.status(400).json({ error: err.message || 'อัปโหลดไม่สำเร็จ' });
     if (!req.file) return res.status(400).json({ error: 'กรุณาแนบไฟล์ภาพ (field: file)' });
+    if (rejectInvalidFile(req, res, IMAGE_KINDS, 'ไฟล์นี้ไม่ใช่รูปภาพจริง (ตรวจจากเนื้อหาไฟล์)')) return;
     res.json({ path: `covers/${req.file.filename}` });
   });
 });
@@ -62,7 +102,8 @@ function currentUserWithAvatar(id) {
 router.post('/avatar', (req, res) => {
   avatarUpload.single('file')(req, res, (err) => {
     if (err) return res.status(400).json({ error: err.message || 'อัปโหลดไม่สำเร็จ' });
-    if (!req.file) return res.status(400).json({ error: 'กรุณาแนบไฟล์ภาพ (field: file)' });
+    if (!req.file) return res.status(400).json({ error: 'กรุณาแนบไฟล์ (field: file)' });
+    if (rejectInvalidFile(req, res, IMAGE_KINDS, 'ไฟล์นี้ไม่ใช่รูปภาพจริง (ตรวจจากเนื้อหาไฟล์)')) return;
 
     removeAvatarFile(req.user.avatar_path);
     db.prepare('UPDATE users SET avatar_path = ? WHERE id = ?').run(`avatars/${req.file.filename}`, req.user.id);
@@ -97,6 +138,7 @@ router.post('/media', requireRole('librarian', 'admin'), (req, res) => {
   mediaUpload.single('file')(req, res, (err) => {
     if (err) return res.status(400).json({ error: err.message || 'อัปโหลดไม่สำเร็จ' });
     if (!req.file) return res.status(400).json({ error: 'กรุณาแนบไฟล์ (field: file)' });
+    if (rejectInvalidFile(req, res, ['pdf', 'epub', 'mp3', 'wav', 'm4a', 'ogg'], 'เนื้อหาไฟล์ไม่ตรงกับนามสกุล (pdf/epub/mp3/wav/m4a/ogg)')) return;
 
     const bookId = parseInt(req.body?.bookId);
     const book = db.prepare('SELECT * FROM books WHERE id = ?').get(bookId);

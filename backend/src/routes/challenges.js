@@ -11,15 +11,16 @@ const year = new Date().getFullYear();
 router.get('/me', (req, res) => {
   const row = db.prepare('SELECT target FROM user_challenges WHERE user_id = ? AND year = ?').get(req.user.id, year);
 
-  // books read this year = distinct books from physical loans + digital loans borrowed this year
+  // books read this year = distinct books from physical loans + digital loans borrowed
+  // this year (calendar year on the SERVER's local timezone, not UTC)
   const booksRead = db
     .prepare(
       `SELECT COUNT(*) AS c FROM (
          SELECT i.book_id FROM loans l JOIN book_items i ON i.id = l.item_id
-         WHERE l.user_id = ? AND strftime('%Y', l.borrowed_at) = ?
+         WHERE l.user_id = ? AND strftime('%Y', l.borrowed_at, 'localtime') = ?
          UNION
          SELECT f.book_id FROM digital_loans dl JOIN ebook_files f ON f.id = dl.ebook_file_id
-         WHERE dl.user_id = ? AND strftime('%Y', dl.borrowed_at) = ?
+         WHERE dl.user_id = ? AND strftime('%Y', dl.borrowed_at, 'localtime') = ?
        )`
     )
     .get(req.user.id, String(year), req.user.id, String(year)).c;

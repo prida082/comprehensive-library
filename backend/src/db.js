@@ -257,6 +257,33 @@ if (!itemCols.includes('branch_id')) {
   db.exec('ALTER TABLE book_items ADD COLUMN branch_id INTEGER REFERENCES branches(id) ON DELETE SET NULL');
 }
 
+// ---------- performance indexes (hot lookup paths) ----------
+db.exec(`
+CREATE INDEX IF NOT EXISTS idx_loans_user      ON loans (user_id, status);
+CREATE INDEX IF NOT EXISTS idx_loans_item      ON loans (item_id);
+CREATE INDEX IF NOT EXISTS idx_loans_due       ON loans (status, due_date);
+CREATE INDEX IF NOT EXISTS idx_reservations_book ON reservations (book_id, status);
+CREATE INDEX IF NOT EXISTS idx_digital_loans_user ON digital_loans (user_id, active);
+CREATE INDEX IF NOT EXISTS idx_reviews_book    ON book_reviews (book_id);
+CREATE INDEX IF NOT EXISTS idx_favorites_book  ON favorites (book_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, read_at);
+CREATE INDEX IF NOT EXISTS idx_room_bookings_slot ON room_bookings (room_id, date);
+CREATE INDEX IF NOT EXISTS idx_reading_progress_user ON reading_progress (user_id);
+`);
+
+// one active booking per room/date/start-time — DB-level guard against double
+// booking (the handler is synchronous today, but this also protects future
+// async validation paths). Legacy data with duplicates would fail index
+// creation, so tolerate that with a warning instead of blocking boot.
+try {
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_room_bookings_active_slot
+      ON room_bookings (room_id, date, start_time) WHERE status = 'booked'
+  `);
+} catch (e) {
+  console.warn('[db] could not create unique booking index (duplicate legacy bookings?):', e.message);
+}
+
 // ---------- date/time helpers ----------
 // Timestamps are stored as ISO 8601 UTC strings, but *calendar* dates (due dates,
 // fine calculation) use the server's local date so they match what users see.

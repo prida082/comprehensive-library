@@ -176,7 +176,7 @@ router.post('/:id/return', (req, res) => {
   if (nextWaiting) {
     db.prepare("UPDATE book_items SET status = 'reserved' WHERE id = ?").run(item.id);
     db.prepare("UPDATE reservations SET status = 'ready', item_id = ?, ready_at = ?, expires_at = ? WHERE id = ?").run(
-      item.id, now(), hoursFromNow(), nextWaiting.id
+      item.id, now(), hoursFromNow(parseInt(getSetting('reservation_hold_hours', 48))), nextWaiting.id
     );
     const bookTitle = db.prepare('SELECT title FROM books WHERE id = ?').get(item.book_id)?.title || '';
     notify(

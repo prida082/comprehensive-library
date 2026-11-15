@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import Layout from './components/Layout.jsx';
@@ -6,9 +7,6 @@ import RegisterPage from './pages/RegisterPage.jsx';
 import CatalogPage from './pages/CatalogPage.jsx';
 import BookDetailPage from './pages/BookDetailPage.jsx';
 import MyShelfPage from './pages/MyShelfPage.jsx';
-import ReaderPage from './pages/ReaderPage.jsx';
-import EpubReaderPage from './pages/EpubReaderPage.jsx';
-import AudioPlayerPage from './pages/AudioPlayerPage.jsx';
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 import ManageBooksPage from './pages/ManageBooksPage.jsx';
 import LoansDeskPage from './pages/LoansDeskPage.jsx';
@@ -19,6 +17,12 @@ import RoomsPage from './pages/RoomsPage.jsx';
 import BranchesPage from './pages/BranchesPage.jsx';
 import PrintPage from './pages/PrintPage.jsx';
 import { Spinner } from './components/ui.jsx';
+
+// Heavy reader pages (pdf.js ≈ 1.3MB, epub.js) are code-split so the first
+// load of the catalog/shelf stays fast on phones.
+const ReaderPage = lazy(() => import('./pages/ReaderPage.jsx'));
+const EpubReaderPage = lazy(() => import('./pages/EpubReaderPage.jsx'));
+const AudioPlayerPage = lazy(() => import('./pages/AudioPlayerPage.jsx'));
 
 function RequireAuth({ children }) {
   const { user, ready } = useAuth();
@@ -45,7 +49,8 @@ function RequireStaff({ children }) {
 
 export default function App() {
   return (
-    <Routes>
+    <Suspense fallback={<Spinner />}>
+      <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
@@ -71,6 +76,7 @@ export default function App() {
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

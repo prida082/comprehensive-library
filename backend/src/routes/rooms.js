@@ -123,11 +123,20 @@ router.post('/:id/bookings', (req, res) => {
     .get(room.id, date, endTime, startTime);
   if (conflict) return res.status(409).json({ error: 'ช่วงเวลานี้ถูกจองแล้ว กรุณาเลือกเวลาอื่น' });
 
-  const info = db
-    .prepare("INSERT INTO room_bookings (room_id, user_id, date, start_time, end_time, purpose, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'booked', ?)")
-    .run(room.id, req.user.id, date, startTime, endTime, purpose, now());
-  audit(req.user, 'room.book', 'room', room.id, `${room.name} ${date} ${startTime}-${endTime}`);
-  res.status(201).json(db.prepare('SELECT * FROM room_bookings WHERE id = ?').get(info.lastInsertRowid));
+  try {
+    const info = db
+      .prepare("INSERT INTO room_bookings (room_id, user_id, date, start_time, end_time, purpose, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'booked', ?)")
+      .run(room.id, req.user.id, date, startTime, endTime, purpose, now());
+    audit(req.user, 'room.book', 'room', room.id, `${room.name} ${date} ${startTime}-${endTime}`);
+    res.status(201).json(db.prepare('SELECT * FROM room_bookings WHERE id = ?').get(info.lastInsertRowid));
+  } catch (e) {
+    // the partial UNIQUE index (room, date, start_time WHERE status='booked') is the
+    // final guard against double-booking — translate it to a friendly 409
+    if (String(e.message).includes('UNIQUE')) {
+      return res.status(409).json({ error: 'ช่วงเวลานี้ถูกจองแล้ว กรุณาเลือกเวลาอื่น' });
+    }
+    throw e;
+  }
 });
 
 // ---------- cancel booking (own or staff) ----------

@@ -242,6 +242,9 @@ export const translations = {
     'se.aiModel': 'ชื่อโมเดล', 'se.aiKey': 'AI API Key', 'se.aiKeySet': 'ตั้งค่าแล้ว — เว้นว่างเพื่อคงค่าเดิม',
     'se.aiHint': 'รองรับบริการแบบ OpenAI Chat Completions (OpenAI, Claude via proxy, Ollama ฯลฯ)',
     'se.payment': '💳 การชำระเงิน',
+
+    // ---- error boundary ----
+    'eb.title': 'เกิดข้อผิดพลาดในหน้าเว็บ', 'eb.body': 'ระบบจับปัญหาการแสดงผลไว้ได้ — กดปุ่มด้านล่างเพื่อโหลดใหม่ หากเกิดซ้ำกรุณาแจ้งเจ้าหน้าที่', 'eb.reload': 'โหลดหน้าใหม่',
   },
 
   en: {
@@ -485,5 +488,8 @@ export const translations = {
     'se.aiModel': 'Model name', 'se.aiKey': 'AI API key', 'se.aiKeySet': 'Set — leave blank to keep the current key',
     'se.aiHint': 'Works with any OpenAI-compatible Chat Completions API (OpenAI, proxies, Ollama, …)',
     'se.payment': '💳 Payments',
+
+    // ---- error boundary ----
+    'eb.title': 'Something went wrong', 'eb.body': 'The app caught a rendering problem — reload below. If it keeps happening, please contact the library staff.', 'eb.reload': 'Reload page',
   },
 };
